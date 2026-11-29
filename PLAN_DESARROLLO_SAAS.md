@@ -45,6 +45,10 @@ Transformar Prevuelo en una plataforma web en la nube donde agrónomos y pilotos
         *   Tiempo total de labor de la flota.
     2.  Sistema de roles (Administrador, Agrónomo, Piloto) para compartir misiones de vuelo y reportes dentro de una misma empresa o equipo.
 
----
+·Repo 1 :   https://github.com/MapleTechLabs/maple
+
+·Repo 2 :https://github.com/mapconcierge/KMLEarthPro
+
+
 
 *Nota: Este plan servirá como guía para las próximas iteraciones de desarrollo del proyecto.*

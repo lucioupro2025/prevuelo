@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espécimen de tema · PreVuelo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+
+  html { font-size: 16px; }
+
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    background-image:
+      repeating-linear-gradient(to right, var(--grid-line) 0 1px, transparent 1px 8px),
+      repeating-linear-gradient(to bottom, var(--grid-line) 0 1px, transparent 1px 8px);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: var(--text-body);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet { max-width: 1200px; margin: 0 auto; padding: 0 24px 64px; }
+
+  /* ---------- Cabecera de documento ---------- */
+  .doc-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px; flex-wrap: wrap;
+    padding: 28px 0 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .doc-brand { display: flex; align-items: center; gap: 12px; }
+  .doc-mark {
+    width: 40px; height: 40px; flex: 0 0 40px;
+    display: grid; place-items: center;
+    border: 1px solid var(--ink);
+    font: 600 13px var(--font-mono); letter-spacing: .06em;
+  }
+  .doc-brand h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
+  .doc-brand p { margin: 3px 0 0; font-size: var(--text-meta); color: var(--ink-3); }
+  .doc-code {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+    font-family: var(--font-mono); font-size: var(--text-meta); text-align: right;
+  }
+  .doc-code .k { font-family: var(--font-ui); font-size: var(--text-micro); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+  .doc-code strong { font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+  .doc-code .m { color: var(--ink-2); }
+
+  .specimen-note {
+    margin: 10px 0 0;
+    font-family: var(--font-mono); font-size: var(--text-micro);
+    letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3);
+  }
+
+  /* ---------- Banda de veredicto ---------- */
+  .band {
+    display: grid;
+    grid-template-columns: auto minmax(200px, 1fr) auto;
+    gap: 40px; align-items: center;
+    padding: 22px 0;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .verdict {
+    --signal: var(--green);
+    --wash: var(--green-wash);
+    display: inline-flex; flex-direction: column; gap: 2px;
+    padding: 10px 16px;
+    border: 2px solid var(--signal);
+    background: var(--wash); color: var(--signal);
+    transform: rotate(-1.2deg);
+  }
+  .verdict[data-state="caution"] { --signal: var(--ochre); --wash: var(--ochre-wash); }
+  .verdict[data-state="no"] { --signal: var(--red); --wash: var(--red-wash); }
+  .verdict-label {
+    font-size: var(--text-micro); font-weight: 600;
+    letter-spacing: .12em; text-transform: uppercase; opacity: .85;
+  }
+  .verdict strong {
+    font-size: var(--text-verdict); font-weight: 700;
+    letter-spacing: .02em; line-height: 1; text-transform: uppercase;
+  }
+  .verdict-note { font-family: var(--font-mono); font-size: var(--text-meta); font-weight: 500; }
+
+  .wind { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .wind-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .wind-head label {
+    font-size: var(--text-label); font-weight: 600;
+    letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3);
+  }
+  .wind-read { display: flex; align-items: baseline; gap: 4px; font-family: var(--font-mono); }
+  .wind-read span { font-size: 28px; font-weight: 500; line-height: 1; }
+  .wind-read small { font-size: var(--text-micro); letter-spacing: .1em; color: var(--ink-3); }
+
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 24px; margin: 0;
+    background: transparent; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--ink); }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 20px; height: 20px; margin-top: -9px;
+    background: var(--paper-raised); border: 2px solid var(--ink); border-radius: 0;
+  }
+  input[type="range"]::-moz-range-track { height: 2px; background: var(--ink); }
+  input[type="range"]::-moz-range-thumb {
+    width: 16px; height: 16px; background: var(--paper-raised);
+    border: 2px solid var(--ink); border-radius: 0;
+  }
+  input[type="range"]:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .wind-scale {
+    display: flex; justify-content: space-between;
+    font-family: var(--font-mono); font-size: var(--text-micro); color: var(--ink-3);
+  }
+
+  .status {
+    display: inline-block; padding: 3px 8px;
+    border: 1px solid currentColor;
+    background: var(--green-wash); color: var(--green-deep);
+    font-size: var(--text-micro); font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
+  }
+  .status[data-state="caution"] { background: var(--ochre-wash); color: var(--ochre); }
+  .status[data-state="no"] { background: var(--red-wash); color: var(--red); }
+
+  .kpis { display: flex; gap: 32px; margin: 0; }
+  .kpis > div { display: flex; flex-direction: column; gap: 3px; }
+  .kpis dt {
+    font-size: var(--text-label); font-weight: 600;
+    letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3);
+  }
+  .kpis dd {
+    margin: 0; display: flex; align-items: baseline; gap: 4px;
+    font-family: var(--font-mono); font-size: 26px; font-weight: 500; line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpis dd small { font-size: var(--text-micro); font-weight: 500; letter-spacing: .1em; color: var(--ink-3); }
+
+  /* ---------- Workbench ---------- */
+  .workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+    gap: 44px; align-items: start;
+    padding-top: 26px;
+  }
+
+  .block { border-top: 1px solid var(--rule); padding-top: 16px; margin-top: 26px; }
+  .block:first-child { margin-top: 0; }
+  .block-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .block-head h2 { margin: 0; font-size: var(--text-h2); font-weight: 600; letter-spacing: -.01em; }
+  .block-head .meta { font-family: var(--font-mono); font-size: var(--text-meta); color: var(--ink-3); }
+
+  /* ---------- Marco de mapa con marcas de registro ---------- */
+  .map-frame { position: relative; margin: 0; padding: 10px; background: var(--paper); }
+  .map-frame svg {
+    display: block; width: 100%; height: auto;
+    border: 1px solid var(--ink); background: var(--paper-sunken);
+  }
+  .crop { position: absolute; width: 10px; height: 10px; border: 0 solid var(--ink); }
+  .crop-tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+  .crop-tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+  .crop-bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+  .crop-br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+
+  /* ---------- Especificaciones ---------- */
+  .spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin: 0; }
+  .spec > div {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    padding: 8px 0; border-bottom: 1px solid var(--rule);
+  }
+  .spec dt { font-size: var(--text-meta); color: var(--ink-3); }
+  .spec dd {
+    margin: 0; font-family: var(--font-mono); font-size: 14px; font-weight: 500;
+    text-align: right; font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Tabla ---------- */
+  .table { width: 100%; border-collapse: collapse; }
+  .table th {
+    text-align: left; padding: 0 12px 8px 0;
+    border-bottom: 2px solid var(--ink);
+    font-size: var(--text-label); font-weight: 600;
+    letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3);
+  }
+  .table td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); }
+  .table .num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .zone { display: inline-flex; align-items: center; gap: 8px; }
+  .zone i { width: 9px; height: 9px; flex: 0 0 9px; }
+
+  /* ---------- Componentes ---------- */
+  .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 180px; flex: 1 1 180px; }
+  .field > label {
+    font-size: var(--text-label); font-weight: 600;
+    letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3);
+  }
+  .field input, .field select {
+    height: 44px; padding: 0 12px;
+    background: var(--paper-raised);
+    border: 1px solid var(--rule-strong); border-radius: 0;
+    color: var(--ink); font-family: var(--font-mono); font-size: 15px;
+  }
+  .field input:focus, .field input.is-focus {
+    outline: 2px solid var(--ink); outline-offset: 2px; border-color: var(--ink);
+  }
+  .field .help { font-size: var(--text-meta); color: var(--ink-3); }
+  .field.has-error input { border-color: var(--red); }
+  .field .error { font-size: var(--text-meta); color: var(--red); font-weight: 500; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 44px; padding: 0 18px;
+    border: 1px solid var(--ink); border-radius: 0;
+    background: transparent; color: var(--ink);
+    font-family: var(--font-ui); font-size: 14px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .btn:hover, .btn.is-hover { background: var(--paper-sunken); }
+  .btn:focus-visible, .btn.is-focus { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .btn:active { background: var(--paper-sunken); }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .btn-primary { background: var(--ink); color: var(--paper); }
+  .btn-primary:hover, .btn-primary.is-hover { background: var(--ink-2); }
+  .btn-accent { background: var(--green); border-color: var(--green); color: var(--paper); }
+  .btn-accent:hover, .btn-accent.is-hover { background: var(--green-deep); }
+
+  .state-label {
+    font-family: var(--font-mono); font-size: var(--text-micro);
+    letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3);
+    display: block; margin-bottom: 6px;
+  }
+
+  /* ---------- Paleta ---------- */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
+  .swatch { border-top: 1px solid var(--rule); padding-top: 8px; }
+  .swatch i { display: block; height: 56px; border: 1px solid var(--rule); }
+  .swatch b { display: block; margin-top: 8px; font-size: 13px; font-weight: 600; }
+  .swatch code, .swatch em {
+    display: block; font-style: normal;
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); line-height: 1.5;
+  }
+
+  /* ---------- Escala tipográfica ---------- */
+  .scale-row {
+    display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 24px;
+    align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--rule);
+  }
+  .scale-row code { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+
+  .foot {
+    margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--rule);
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    font-family: var(--font-mono); font-size: var(--text-micro);
+    letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3);
+  }
+
+  @media (max-width: 900px) {
+    .band { grid-template-columns: 1fr; gap: 22px; }
+    .workbench { grid-template-columns: 1fr; gap: 26px; }
+    .kpis { gap: 24px; flex-wrap: wrap; }
+  }
+  @media (max-width: 560px) {
+    .sheet { padding: 0 16px 48px; }
+    .spec { grid-template-columns: 1fr; }
+    .doc-code { align-items: flex-start; text-align: left; }
+    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition-duration: 0ms; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="doc-head">
+    <div class="doc-brand">
+      <span class="doc-mark" aria-hidden="true">PV</span>
+      <div>
+        <h1>PreVuelo</h1>
+        <p>Reporte predictivo de aplicación</p>
+      </div>
+    </div>
+    <div class="doc-code">
+      <span class="k">Lote</span>
+      <strong>LOTE_ENTRENAMIENTO</strong>
+      <span class="m">30,87 HA · 2 AMBIENTES · 2026-11-29</span>
+    </div>
+  </header>
+
+  <p class="specimen-note">Espécimen de tema · no es la aplicación</p>
+
+  <!-- ================= Banda de veredicto ================= -->
+  <section class="band" aria-label="Veredicto de aplicación">
+
+    <div class="verdict" id="verdict" data-state="apply" aria-live="polite">
+      <span class="verdict-label">Veredicto</span>
+      <strong id="verdict-word">Aplicar</strong>
+      <span class="verdict-note" id="verdict-note">Viento 4 m/s · deriva 20 %</span>
+    </div>
+
+    <div class="wind">
+      <div class="wind-head">
+        <label for="wind">Viento</label>
+        <div class="wind-read"><span id="wind-value">4</span><small>M/S</small></div>
+      </div>
+      <input type="range" id="wind" min="0" max="12" step="1" value="4"
+             aria-describedby="wind-status">
+      <div class="wind-scale" aria-hidden="true"><span>0</span><span>4</span><span>8</span><span>12</span></div>
+      <div class="status" id="wind-status" data-state="ok">Óptimo</div>
+    </div>
+
+    <dl class="kpis">
+      <div><dt>Superficie</dt><dd><span>30,87</span><small>HA</small></dd></div>
+      <div><dt>Caldo total</dt><dd><span>617,2</span><small>L</small></dd></div>
+      <div><dt>Costo operativo</dt><dd><span>6.174</span><small>USD</small></dd></div>
+    </dl>
+  </section>
+
+  <!-- ================= Workbench ================= -->
+  <main class="workbench">
+
+    <!-- Mapa -->
+    <section class="block" aria-labelledby="map-title">
+      <div class="block-head">
+        <h2 id="map-title">Lote</h2>
+        <span class="meta">480 × 310 m</span>
+      </div>
+
+      <figure class="map-frame">
+        <span class="crop crop-tl" aria-hidden="true"></span>
+        <span class="crop crop-tr" aria-hidden="true"></span>
+        <span class="crop crop-bl" aria-hidden="true"></span>
+        <span class="crop crop-br" aria-hidden="true"></span>
+
+        <svg viewBox="0 0 480 300" role="img"
+             aria-label="Plano del lote con dos ambientes, un obstáculo y el punto base">
+          <defs>
+            <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M24 0H0V24" fill="none" stroke="#C9C2B0" stroke-width="1"/>
+            </pattern>
+          </defs>
+
+          <rect width="480" height="300" fill="#E9E4D6"/>
+          <rect width="480" height="300" fill="url(#grid)"/>
+
+          <!-- Ambiente 1 -->
+          <polygon points="52,64 300,48 320,210 66,232"
+                   fill="rgba(31,92,58,0.10)" stroke="#1F5C3A" stroke-width="2"/>
+          <!-- Ambiente 2 -->
+          <polygon points="300,48 432,60 424,196 320,210"
+                   fill="rgba(138,90,18,0.10)" stroke="#8A5A12" stroke-width="2"/>
+
+          <!-- Obstáculo -->
+          <circle cx="382" cy="150" r="15"
+                  fill="rgba(163,51,31,0.12)" stroke="#A3331F"
+                  stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="382" cy="150" r="2.5" fill="#A3331F"/>
+          <text x="382" y="176" text-anchor="middle"
+                font-family="Archivo, Arial, sans-serif" font-size="8" fill="#A3331F">TANQUE</text>
+
+          <!-- Punto base -->
+          <circle cx="40" cy="268" r="6" fill="#1F5C3A" stroke="#F4F1E8" stroke-width="2"/>
+          <circle cx="40" cy="268" r="2" fill="#F4F1E8"/>
+          <text x="52" y="271" font-family="Archivo, Arial, sans-serif"
+                font-size="8" font-weight="600" fill="#1F5C3A">BASE</text>
+
+          <!-- Etiqueta de ambiente -->
+          <g>
+            <rect x="120" y="112" width="118" height="32" fill="#FBF9F3" stroke="#877F6C" stroke-width="1"/>
+            <text x="130" y="125" font-family="Archivo, Arial, sans-serif"
+                  font-size="9" font-weight="600" fill="#161A12">AMBIENTE 1</text>
+            <text x="130" y="137" font-family="'IBM Plex Mono', monospace"
+                  font-size="8" fill="#565E4F">15,41 ha · 24 L/ha</text>
+          </g>
+
+          <!-- Escala -->
+          <line x1="24" y1="286" x2="124" y2="286" stroke="#161A12" stroke-width="1.5"/>
+          <line x1="24" y1="282" x2="24" y2="290" stroke="#161A12" stroke-width="1.5"/>
+          <line x1="124" y1="282" x2="124" y2="290" stroke="#161A12" stroke-width="1.5"/>
+          <text x="24" y="279" font-family="'IBM Plex Mono', monospace"
+                font-size="7.5" fill="#161A12">50 m</text>
+
+          <!-- Norte -->
+          <g stroke="#161A12" stroke-width="1.5" fill="none">
+            <line x1="452" y1="42" x2="452" y2="24"/>
+            <polyline points="448,28 452,24 456,28"/>
+          </g>
+          <text x="452" y="54" text-anchor="middle" font-family="Archivo, Arial, sans-serif"
+                font-size="8" font-weight="600" fill="#161A12">N</text>
+        </svg>
+      </figure>
+    </section>
+
+    <!-- Configuración -->
+    <section class="block" aria-labelledby="rec-title">
+      <div class="block-head">
+        <h2 id="rec-title">Configuración</h2>
+        <span class="status" data-state="ok">Óptimo</span>
+      </div>
+      <dl class="spec">
+        <div><dt>Altitud</dt><dd>3,5 m</dd></div>
+        <div><dt>Velocidad</dt><dd>6,5 m/s</dd></div>
+        <div><dt>Separación</dt><dd>8,0 m</dd></div>
+        <div><dt>Caudal</dt><dd>1,9 L/min</dd></div>
+        <div><dt>Pasadas</dt><dd>24</dd></div>
+        <div><dt>Distancia</dt><dd>12,4 km</dd></div>
+        <div><dt>Recargas</dt><dd>2</dd></div>
+        <div><dt>Baterías</dt><dd>3</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <!-- ================= Ambientes ================= -->
+  <section class="block" aria-labelledby="zones-title">
+    <div class="block-head">
+      <h2 id="zones-title">Detalle por ambiente</h2>
+      <span class="meta">19,99 L/ha promedio</span>
+    </div>
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Ambiente</th>
+          <th scope="col" class="num">Superficie</th>
+          <th scope="col" class="num">Dosis</th>
+          <th scope="col" class="num">Caldo</th>
+          <th scope="col" class="num">Costo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="zone"><i style="background:#1F5C3A"></i>Ambiente 1</span></td>
+          <td class="num">15,41 ha</td>
+          <td class="num">24 L/ha</td>
+          <td class="num">369,8 L</td>
+          <td class="num">USD 3.082</td>
+        </tr>
+        <tr>
+          <td><span class="zone"><i style="background:#8A5A12"></i>Ambiente 2</span></td>
+          <td class="num">15,46 ha</td>
+          <td class="num">16 L/ha</td>
+          <td class="num">247,4 L</td>
+          <td class="num">USD 3.092</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ================= Componentes ================= -->
+  <section class="block" aria-labelledby="comp-title">
+    <div class="block-head"><h2 id="comp-title">Componentes</h2></div>
+
+    <span class="state-label">Campo · reposo / foco / error</span>
+    <div class="row" style="margin-bottom:24px">
+      <div class="field">
+        <label for="f1">Precio por hectárea</label>
+        <input id="f1" type="text" inputmode="decimal" value="200">
+        <span class="help">USD por hectárea aplicada.</span>
+      </div>
+      <div class="field">
+        <label for="f2">Separación entre pasadas</label>
+        <input id="f2" class="is-focus" type="text" value="8">
+        <span class="help">Foco visible, sin animación.</span>
+      </div>
+      <div class="field has-error">
+        <label for="f3">Ahorro de caldo</label>
+        <input id="f3" type="text" value="120" aria-invalid="true">
+        <span class="error">Debe estar entre 0 y 100 %.</span>
+      </div>
+    </div>
+
+    <span class="state-label">Botón · reposo / hover / foco / deshabilitado</span>
+    <div class="row" style="margin-bottom:24px">
+      <button class="btn" type="button">Lote de ejemplo</button>
+      <button class="btn is-hover" type="button">Hover</button>
+      <button class="btn is-focus" type="button">Foco</button>
+      <button class="btn" type="button" disabled>Deshabilitado</button>
+      <button class="btn btn-primary" type="button">Cargar KML</button>
+      <button class="btn btn-accent" type="button">Descargar PDF</button>
+    </div>
+
+    <span class="state-label">Estado · aplicar / precaución / no aplicar</span>
+    <div class="row">
+      <span class="status" data-state="ok">Óptimo</span>
+      <span class="status" data-state="caution">Precaución</span>
+      <span class="status" data-state="no">No aplicar</span>
+    </div>
+  </section>
+
+  <!-- ================= Paleta ================= -->
+  <section class="block" aria-labelledby="pal-title">
+    <div class="block-head"><h2 id="pal-title">Paleta</h2></div>
+    <div class="swatches">
+      <div class="swatch"><i style="background:var(--paper)"></i><b>Papel</b><code>#F4F1E8</code><em>base</em></div>
+      <div class="swatch"><i style="background:var(--paper-raised)"></i><b>Papel elevado</b><code>#FBF9F3</code><em>campos, sello</em></div>
+      <div class="swatch"><i style="background:var(--paper-sunken)"></i><b>Papel hundido</b><code>#E9E4D6</code><em>marco de mapa</em></div>
+      <div class="swatch"><i style="background:var(--ink)"></i><b>Tinta</b><code>#161A12</code><em>15,62:1</em></div>
+      <div class="swatch"><i style="background:var(--ink-2)"></i><b>Tinta 2</b><code>#565E4F</code><em>5,98:1</em></div>
+      <div class="swatch"><i style="background:var(--ink-3)"></i><b>Tinta 3</b><code>#656D5D</code><em>4,77:1</em></div>
+      <div class="swatch"><i style="background:var(--rule)"></i><b>Regla</b><code>#D5CFBF</code><em>hairline</em></div>
+      <div class="swatch"><i style="background:var(--rule-strong)"></i><b>Regla fuerte</b><code>#877F6C</code><em>3,52:1 · controles</em></div>
+      <div class="swatch"><i style="background:var(--green)"></i><b>Aplicar</b><code>#1F5C3A</code><em>7,02:1</em></div>
+      <div class="swatch"><i style="background:var(--green-wash)"></i><b>Wash verde</b><code>#E4EDE4</code><em>fondo de sello</em></div>
+      <div class="swatch"><i style="background:var(--ochre)"></i><b>Precaución</b><code>#8A5A12</code><em>5,24:1</em></div>
+      <div class="swatch"><i style="background:var(--ochre-wash)"></i><b>Wash ocre</b><code>#F3E7D2</code><em>fondo de sello</em></div>
+      <div class="swatch"><i style="background:var(--red)"></i><b>No aplicar</b><code>#A3331F</code><em>6,10:1</em></div>
+      <div class="swatch"><i style="background:var(--red-wash)"></i><b>Wash rojo</b><code>#F3E1DC</code><em>fondo de sello</em></div>
+    </div>
+  </section>
+
+  <!-- ================= Tipografía ================= -->
+  <section class="block" aria-labelledby="type-title">
+    <div class="block-head"><h2 id="type-title">Escala tipográfica</h2></div>
+
+    <div class="scale-row">
+      <code>veredicto · 44</code>
+      <span style="font-size:var(--text-verdict);font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1">Aplicar</span>
+    </div>
+    <div class="scale-row">
+      <code>display · 40</code>
+      <span style="font-family:var(--font-mono);font-size:var(--text-display);font-weight:500;line-height:1.05">30,87</span>
+    </div>
+    <div class="scale-row">
+      <code>h2 · 24</code>
+      <span style="font-size:var(--text-h2);font-weight:600;letter-spacing:-.01em">Configuración de aplicación</span>
+    </div>
+    <div class="scale-row">
+      <code>h3 · 18</code>
+      <span style="font-size:var(--text-h3);font-weight:600">Detalle del cálculo</span>
+    </div>
+    <div class="scale-row">
+      <code>body · 15</code>
+      <span style="font-size:var(--text-body)">Estimaciones pre-aplicación sobre la geometría real del lote.</span>
+    </div>
+    <div class="scale-row">
+      <code>label · 13</code>
+      <span style="font-size:var(--text-label);font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)">Superficie tratada</span>
+    </div>
+    <div class="scale-row">
+      <code>meta · 12</code>
+      <span style="font-size:var(--text-meta);color:var(--ink-3)">La deriva se estima a partir del viento y el diámetro de gota.</span>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>PreVuelo · sistema de diseño v1</span>
+    <span>Archivo + IBM Plex Mono · radio 0 · sin sombras</span>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var wind = document.getElementById("wind");
+    var out = document.getElementById("wind-value");
+    var status = document.getElementById("wind-status");
+    var word = document.getElementById("verdict-word");
+    var note = document.getElementById("verdict-note");
+    var stamp = document.getElementById("verdict");
+
+    function render(v) {
+      out.textContent = v;
+
+      var label, state;
+      if (v <= 1) { label = "Calma"; state = "ok"; }
+      else if (v <= 5) { label = "Óptimo"; state = "ok"; }
+      else if (v <= 7) { label = "Precaución"; state = "caution"; }
+      else if (v <= 8) { label = "Límite"; state = "caution"; }
+      else { label = "No aplicar"; state = "no"; }
+
+      status.textContent = label;
+      status.dataset.state = state;
+
+      if (v >= 9) { word.textContent = "No aplicar"; stamp.dataset.state = "no"; }
+      else if (v >= 6) { word.textContent = "Precaución"; stamp.dataset.state = "caution"; }
+      else { word.textContent = "Aplicar"; stamp.dataset.state = "apply"; }
+
+      var drift = Math.min(30, Math.max(5, v * 5));
+      note.textContent = "Viento " + v + " m/s · deriva " + drift + " %";
+    }
+
+    wind.addEventListener("input", function () { render(Number(wind.value)); });
+    render(Number(wind.value));
+  })();
+</script>
+</body>
+</html>

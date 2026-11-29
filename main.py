@@ -19,7 +19,7 @@ import time
 from datetime import datetime
 from xml.sax.saxutils import escape
 
-from flask import Flask, jsonify, render_template, request, send_file, session
+from flask import Flask, jsonify, redirect, render_template, request, send_file, session, url_for
 from flask_cors import CORS
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -27,7 +27,11 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, Image
 
+import database
 from core.kml_parser import parse_kml
+
+# Inicializar base de datos
+database.init_db()
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -350,6 +354,19 @@ def calcular_informe_predictivo(parsed_kml, parameters, wind_speed):
 
 def build_payload(state, message=None):
     field = state["field"]
+    user_info = None
+    if session.get("user_id"):
+        user = database.get_user_by_id(session["user_id"])
+        if user:
+            _, days_left, _ = database.check_user_access(user)
+            user_info = {
+                "id": user["id"],
+                "name": user["full_name"],
+                "email": user["email"],
+                "role": user["role"],
+                "subscription_status": user["subscription_status"],
+                "days_left": days_left,
+            }
     return {
         "status": "success",
         "message": message,
@@ -360,6 +377,7 @@ def build_payload(state, message=None):
         "predictive_report": state["predictive_report"],
         "report": state["predictive_report"],
         "source_file": state["source_file"],
+        "user": user_info,
     }
 
 
@@ -399,11 +417,114 @@ def recompute_report(state):
 
 
 # ----------------------------------------------------------------------
-# Rutas
+# Rutas de Autenticación
+# ----------------------------------------------------------------------
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    """Pantalla y lógica de inicio de sesión con control de prueba/suscripción."""
+    if session.get("user_id"):
+        return redirect("/")
+
+    if request.method == "POST":
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "")
+
+        user, err = database.verify_user_credentials(email, password)
+        if user:
+            session["user_id"] = user["id"]
+            session["user_name"] = user["full_name"]
+            session["user_email"] = user["email"]
+            session["user_role"] = user["role"]
+            session["subscription_status"] = user.get("subscription_status")
+            session["days_left"] = user.get("days_left")
+            return redirect("/")
+        else:
+            return render_template(
+                "login.html",
+                error=err or "Credenciales incorrectas. Verifique su email y contraseña.",
+                email=email,
+            )
+
+    return render_template("login.html")
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    """Pantalla y lógica de registro de nuevos usuarios con 15 días de prueba."""
+    if session.get("user_id"):
+        return redirect("/")
+
+    if request.method == "POST":
+        full_name = request.form.get("full_name", "").strip()
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "")
+        role = request.form.get("role", "agronomo")
+
+        user_id, error = database.create_user(email, password, full_name, role)
+        if error:
+            return render_template(
+                "login.html",
+                register_mode=True,
+                error=error,
+                full_name=full_name,
+                email=email,
+                role=role,
+            )
+
+        # Iniciar sesión automáticamente tras el registro
+        user = database.get_user_by_id(user_id)
+        _, days_left, _ = database.check_user_access(user)
+
+        session["user_id"] = user_id
+        session["user_name"] = full_name
+        session["user_email"] = email
+        session["user_role"] = role
+        session["subscription_status"] = "trial"
+        session["days_left"] = days_left
+        return redirect("/")
+
+    return render_template("login.html", register_mode=True)
+
+
+@app.route("/logout")
+def logout():
+    """Cierra la sesión del usuario actual."""
+    session.pop("user_id", None)
+    session.pop("user_name", None)
+    session.pop("user_email", None)
+    session.pop("user_role", None)
+    session.pop("subscription_status", None)
+    session.pop("days_left", None)
+    return redirect("/login")
+
+
+# ----------------------------------------------------------------------
+# Rutas Principales
 # ----------------------------------------------------------------------
 @app.route("/")
 def index():
-    return render_template("index.html")
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect("/login")
+
+    user = database.get_user_by_id(user_id)
+    if not user:
+        session.clear()
+        return redirect("/login")
+
+    is_allowed, days_left, msg = database.check_user_access(user)
+    if not is_allowed:
+        session.clear()
+        return render_template("login.html", error=msg)
+
+    return render_template(
+        "index.html",
+        user_name=user["full_name"],
+        user_email=user["email"],
+        user_role=user["role"],
+        subscription_status=user["subscription_status"],
+        days_left=days_left,
+    )
 
 
 @app.route("/api/report", methods=["GET"])

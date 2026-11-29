@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}Acceso · PreVuelo{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+
+{% block head %}
+<style>
+  .auth-body {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 32px 16px;
+  }
+
+  .auth {
+    width: 100%;
+    max-width: 460px;
+  }
+
+  .auth-sheet {
+    background: var(--paper-raised);
+    border: 1px solid var(--ink);
+    padding: 26px 28px 22px;
+  }
+
+  .auth-head {
+    padding: 0 0 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .auth-head .doc-code { text-align: right; }
+
+  /* Pestañas: dos casillas contiguas, sin radio ni sombra */
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--ink);
+    margin: 20px 0;
+  }
+
+  .auth-tab {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-right: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: var(--text-label);
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out),
+                color var(--dur-fast) var(--ease-out);
+  }
+
+  .auth-tab:last-child { border-right: 0; }
+  .auth-tab:hover { background: var(--paper-sunken); color: var(--ink); }
+  .auth-tab[aria-selected="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .auth-form[hidden] { display: none; }
+
+  .auth-submit { width: 100%; margin-top: 4px; }
+
+  .auth-note {
+    margin-bottom: 18px;
+  }
+
+  .auth-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .auth-foot a { color: var(--ink-2); text-decoration: none; }
+  .auth-foot a:hover { color: var(--ink); text-decoration: underline; }
+
+  .auth-legal {
+    margin-top: 14px;
+    font-size: var(--text-meta);
+    color: var(--ink-3);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 480px) {
+    .auth-body { padding: 16px 12px; }
+    .auth-sheet { padding: 20px 18px 18px; }
+    .auth-head { align-items: flex-start; }
+    .auth-head .doc-code { text-align: left; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="auth">
+  <div class="auth-sheet">
+
+    <header class="doc-head auth-head">
+      <div class="doc-brand">
+        <span class="doc-mark" aria-hidden="true">PV</span>
+        <div>
+          <h1>PreVuelo</h1>
+          <p>Reporte predictivo de aplicación</p>
+        </div>
+      </div>
+      <div class="doc-code">
+        <span class="k">Acceso</span>
+        <strong>OPERADOR</strong>
+        <span class="m">v1 · 2026</span>
+      </div>
+    </header>
+
+    <div class="auth-tabs" role="tablist" aria-label="Ingresar o registrarse">
+      <button type="button" role="tab" class="auth-tab" id="tab-login"
+              aria-controls="form-login" aria-selected="{{ 'false' if register_mode else 'true' }}"
+              tabindex="{{ '-1' if register_mode else '0' }}">Ingresar</button>
+      <button type="button" role="tab" class="auth-tab" id="tab-register"
+              aria-controls="form-register" aria-selected="{{ 'true' if register_mode else 'false' }}"
+              tabindex="{{ '0' if register_mode else '-1' }}">Registrarse</button>
+    </div>
+
+    {% if error %}
+    <div class="notice" data-state="error" role="alert" style="margin-bottom:18px">
+      <div>
+        <strong>No se pudo continuar</strong>
+        {{ error }}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if message %}
+    <div class="notice" data-state="ok" role="status" style="margin-bottom:18px">
+      <div>
+        <strong>Listo</strong>
+        {{ message }}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- ================= Ingresar ================= -->
+    <form id="form-login" class="auth-form" method="POST" action="/login"
+          role="tabpanel" aria-labelledby="tab-login" {% if register_mode %}hidden{% endif %}>
+
+      <div class="field">
+        <label for="login-email">Correo electrónico</label>
+        <input type="email" id="login-email" name="email" placeholder="agronomo@campo.com"
+               autocomplete="email" required {% if not register_mode %}autofocus{% endif %}
+               value="{{ email or '' }}">
+      </div>
+
+      <div class="field">
+        <label for="login-password">Contraseña</label>
+        <input type="password" id="login-password" name="password" placeholder="••••••••"
+               autocomplete="current-password" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary auth-submit">
+        Ingresar a la plataforma
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </form>
+
+    <!-- ================= Registro ================= -->
+    <form id="form-register" class="auth-form" method="POST" action="/register"
+          role="tabpanel" aria-labelledby="tab-register" {% if not register_mode %}hidden{% endif %}>
+
+      <div class="notice" data-state="ok">
+        <div>
+          <strong>Prueba gratuita · 15 días</strong>
+          Acceso completo sin tarjeta de crédito. El período empieza al crear la cuenta.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="reg-name">Nombre completo o empresa</label>
+        <input type="text" id="reg-name" name="full_name" placeholder="Ej. Juan Pérez / Agro Servicios"
+               autocomplete="name" required {% if register_mode %}autofocus{% endif %}
+               value="{{ full_name or '' }}">
+      </div>
+
+      <div class="field">
+        <label for="reg-email">Correo electrónico</label>
+        <input type="email" id="reg-email" name="email" placeholder="piloto@campo.com"
+               autocomplete="email" required value="{{ email or '' }}">
+      </div>
+
+      <div class="field">
+        <label for="reg-role">Perfil de operación</label>
+        <select id="reg-role" name="role">
+          <option value="agronomo" {% if role == 'agronomo' %}selected{% endif %}>Agrónomo / asesor técnico</option>
+          <option value="piloto" {% if role == 'piloto' %}selected{% endif %}>Piloto de dron agrícola</option>
+          <option value="empresa" {% if role == 'empresa' %}selected{% endif %}>Empresa de servicios / flota</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="reg-password">Contraseña</label>
+        <input type="password" id="reg-password" name="password" placeholder="Mínimo 6 caracteres"
+               autocomplete="new-password" required minlength="6" aria-describedby="reg-password-help">
+        <span class="help" id="reg-password-help">Mínimo 6 caracteres.</span>
+      </div>
+
+      <button type="submit" class="btn btn-primary auth-submit">
+        Comenzar prueba de 15 días
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </form>
+
+    <div class="auth-foot">
+      <span>PreVuelo · Agricultura de precisión</span>
+      <a href="https://guruweb.com.ar" target="_blank" rel="noopener">guruweb.com.ar</a>
+    </div>
+  </div>
+
+  <p class="auth-legal">
+    Las estimaciones no reemplazan una prescripción agronómica profesional.
+  </p>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    "use strict";
+
+    var tabs = {
+      login: { tab: document.getElementById("tab-login"), panel: document.getElementById("form-login") },
+      register: { tab: document.getElementById("tab-register"), panel: document.getElementById("form-register") }
+    };
+
+    function select(mode, focusPanel) {
+      Object.keys(tabs).forEach(function (key) {
+        var isActive = key === mode;
+        tabs[key].tab.setAttribute("aria-selected", isActive ? "true" : "false");
+        tabs[key].tab.tabIndex = isActive ? 0 : -1;
+        tabs[key].panel.hidden = !isActive;
+      });
+
+      if (focusPanel) {
+        var first = tabs[mode].panel.querySelector("input, select");
+        if (first) first.focus();
+      }
+    }
+
+    tabs.login.tab.addEventListener("click", function () { select("login", false); });
+    tabs.register.tab.addEventListener("click", function () { select("register", false); });
+
+    Object.keys(tabs).forEach(function (key) {
+      tabs[key].tab.addEventListener("keydown", function (event) {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        var next = key === "login" ? "register" : "login";
+        select(next, false);
+        tabs[next].tab.focus();
+      });
+    });
+  })();
+</script>
+{% endblock %}
