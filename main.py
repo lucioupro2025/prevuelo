@@ -11,6 +11,7 @@ No incluye simulacion de vuelo ni control de aeronave.
 
 import copy
 import io
+import json
 import math
 import os
 import re
@@ -23,17 +24,62 @@ from flask import Flask, jsonify, redirect, render_template, request, send_file,
 from flask_cors import CORS
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, Image
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import Flowable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, Image
 
 import database
+import observability
 from core.kml_parser import parse_kml
 
 # Inicializar base de datos
 database.init_db()
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Fuentes del tema "Plano de campo" para ReportLab (los TTF se generan desde
+# los woff2 auto-hospedados; si falta alguno se cae a Helvetica/Courier).
+PDF_UI_FONT = "Helvetica"
+PDF_UI_BOLD = "Helvetica-Bold"
+PDF_MONO_FONT = "Courier"
+PDF_MONO_BOLD = "Courier-Bold"
+_FONT_DIR = os.path.join(BASE_DIR, "static", "fonts")
+for _font_name, _font_file in (
+    ("Archivo", "archivo-400.ttf"),
+    ("Archivo-Bold", "archivo-600.ttf"),
+    ("PVMono", "ibm-plex-mono-400.ttf"),
+    ("PVMono-Bold", "ibm-plex-mono-600.ttf"),
+):
+    _font_path = os.path.join(_FONT_DIR, _font_file)
+    if os.path.isfile(_font_path):
+        try:
+            pdfmetrics.registerFont(TTFont(_font_name, _font_path))
+        except Exception as _font_exc:
+            print(f"Aviso: no se pudo registrar {_font_file}: {_font_exc}")
+if "Archivo" in pdfmetrics.getRegisteredFontNames():
+    PDF_UI_FONT = "Archivo"
+if "Archivo-Bold" in pdfmetrics.getRegisteredFontNames():
+    PDF_UI_BOLD = "Archivo-Bold"
+if "PVMono" in pdfmetrics.getRegisteredFontNames():
+    PDF_MONO_FONT = "PVMono"
+if "PVMono-Bold" in pdfmetrics.getRegisteredFontNames():
+    PDF_MONO_BOLD = "PVMono-Bold"
+pdfmetrics.registerFontFamily(
+    "Archivo", normal=PDF_UI_FONT, bold=PDF_UI_BOLD,
+    italic=PDF_UI_FONT, boldItalic=PDF_UI_BOLD,
+)
+
+PDF_PAPER = colors.HexColor("#F4F1E8")
+PDF_PAPER_RAISED = colors.HexColor("#FBF9F3")
+PDF_INK = colors.HexColor("#161A12")
+PDF_INK_3 = colors.HexColor("#5F5B4F")
+PDF_GREEN = colors.HexColor("#1F5C3A")
+PDF_OCHRE = colors.HexColor("#8A5A12")
+PDF_RED = colors.HexColor("#A3331F")
+PDF_RULE = colors.HexColor("#877F6C")
+PDF_GRID = colors.HexColor("#C9C2B0")
 
 app = Flask(__name__)
 CORS(app)
@@ -69,7 +115,43 @@ _DEFAULT_STATE = None
 
 
 def _new_state():
-    """Estado inicial de un visitante: copia del lote de ejemplo."""
+    """Estado inicial de un visitante: intenta cargar el último lote de la BD si hay usuario logueado, sino usa test_mapa.kml."""
+    user_id = session.get("user_id")
+    if user_id:
+        try:
+            parcel = database.get_latest_parcel_by_user(user_id)
+            if parcel and parcel.get("kml_content"):
+                parsed = parse_kml(parcel["kml_content"], default_name=parcel["name"])
+                field = {
+                    "doc_name": parsed["doc_name"],
+                    "description": parsed["description"],
+                    "hectares": parsed["hectares"],
+                    "width": parsed["width"],
+                    "height": parsed["height"],
+                    "size": parsed["size"],
+                    "total_area_m2": parsed["total_area_m2"],
+                    "zones": parsed["zones"],
+                    "obstacles": parsed["obstacles"],
+                    "home_point": parsed["home_point"],
+                    "gps_bounds": parsed["gps_bounds"],
+                    "overlays": parsed.get("overlays", []),
+                    "droplet_diameter": parsed.get("droplet_diameter", DEFAULT_DROPLET),
+                }
+                report = calcular_informe_predictivo(
+                    parsed, DEFAULT_PARAMETERS, DEFAULT_PARAMETERS["wind_speed"]
+                )
+                return {
+                    "field": field,
+                    "parameters": dict(DEFAULT_PARAMETERS),
+                    "predictive_report": report,
+                    "source_file": parcel["name"],
+                    "kml_raw": parcel["kml_content"],
+                    "parcel_id": parcel["id"],
+                    "updated_at": time.time(),
+                }
+        except Exception as exc:
+            print(f"Aviso: no se pudo cargar lote de BD para usuario {user_id}: {exc}")
+
     global _DEFAULT_STATE
     if _DEFAULT_STATE is None:
         _init_default_state()
@@ -116,6 +198,8 @@ def _init_default_state():
         "parameters": dict(DEFAULT_PARAMETERS),
         "predictive_report": report,
         "source_file": "test_mapa.kml",
+        "kml_raw": "",
+        "parcel_id": None,
         "updated_at": time.time(),
     }
 
@@ -377,7 +461,97 @@ def build_payload(state, message=None):
         "predictive_report": state["predictive_report"],
         "report": state["predictive_report"],
         "source_file": state["source_file"],
+        "parcel_id": state.get("parcel_id"),
         "user": user_info,
+    }
+
+
+def _record_report_history(state):
+    """Guarda parámetros y métricas del informe activo si hay lote persistido."""
+    user_id = session.get("user_id")
+    parcel_id = state.get("parcel_id")
+    if not user_id or not parcel_id:
+        return
+    try:
+        database.save_report_history(
+            parcel_id,
+            user_id,
+            json.dumps(state["parameters"], ensure_ascii=False, sort_keys=True, default=str),
+            json.dumps(state["predictive_report"], ensure_ascii=False, sort_keys=True, default=str),
+        )
+    except Exception as exc:
+        print(f"Aviso: no se pudo guardar el historial del reporte: {exc}")
+
+
+def _safe_download_name(name):
+    """Nombre de archivo seguro para el KML exportado."""
+    cleaned = re.sub(r"[^A-Za-z0-9ÁÉÍÓÚáéíóúÑñ._-]+", "_", str(name or "lote")).strip("._")
+    return cleaned[:120] or "lote"
+
+
+def _parsed_to_geojson(parsed, parcel):
+    """Convierte zonas, obstáculos y home point a GeoJSON para visores 2D/3D."""
+    features = []
+
+    for zone in parsed.get("zones", []):
+        ring = [[float(lon), float(lat)] for lon, lat in zone.get("gps_coordinates", [])]
+        if len(ring) >= 3:
+            if ring[0] != ring[-1]:
+                ring.append(ring[0])
+            features.append({
+                "type": "Feature",
+                "id": f"zone-{len(features) + 1}",
+                "geometry": {"type": "Polygon", "coordinates": [ring]},
+                "properties": {
+                    "kind": "zone",
+                    "name": zone.get("name"),
+                    "description": zone.get("description", ""),
+                    "hectares": zone.get("hectares"),
+                    "target_dose_l_ha": zone.get("target_dose_l_ha"),
+                    "color": zone.get("color"),
+                    "fill_opacity": zone.get("fill_opacity"),
+                },
+            })
+
+    obstacles = list(parsed.get("obstacles", []))
+    home_point = parsed.get("home_point")
+    if home_point:
+        obstacles = [{"label": home_point.get("label", "Home Base"), "description": home_point.get("description", ""), "type": "home", "gps": home_point.get("gps")}] + obstacles
+
+    for obstacle in obstacles:
+        gps = obstacle.get("gps")
+        if not gps or len(gps) < 2:
+            continue
+        features.append({
+            "type": "Feature",
+            "id": obstacle.get("id") or f"point-{len(features) + 1}",
+            "geometry": {"type": "Point", "coordinates": [float(gps[0]), float(gps[1])]},
+            "properties": {
+                "kind": obstacle.get("type", "point"),
+                "name": obstacle.get("label") or obstacle.get("name"),
+                "description": obstacle.get("description", ""),
+                "radius_m": obstacle.get("radius"),
+                "height_m": obstacle.get("height"),
+            },
+        })
+
+    bbox = parsed.get("gps_bounds", {})
+    bounds = [
+        bbox.get("min_lon"), bbox.get("min_lat"),
+        bbox.get("max_lon"), bbox.get("max_lat"),
+    ]
+    return {
+        "type": "FeatureCollection",
+        "name": parcel["name"],
+        "bbox": bounds if None not in bounds else None,
+        "metadata": {
+            "parcel_id": parcel["id"],
+            "doc_name": parsed.get("doc_name"),
+            "description": parsed.get("description", ""),
+            "hectares": parsed.get("hectares"),
+            "source": "PreVuelo / parse_kml",
+        },
+        "features": features,
     }
 
 
@@ -431,6 +605,7 @@ def login():
 
         user, err = database.verify_user_credentials(email, password)
         if user:
+            session.pop("sid", None)  # fuerza un estado fresco con el lote persistido
             session["user_id"] = user["id"]
             session["user_name"] = user["full_name"]
             session["user_email"] = user["email"]
@@ -475,6 +650,7 @@ def register():
         user = database.get_user_by_id(user_id)
         _, days_left, _ = database.check_user_access(user)
 
+        session.pop("sid", None)  # fuerza un estado fresco con el lote persistido
         session["user_id"] = user_id
         session["user_name"] = full_name
         session["user_email"] = email
@@ -489,6 +665,7 @@ def register():
 @app.route("/logout")
 def logout():
     """Cierra la sesión del usuario actual."""
+    session.pop("sid", None)
     session.pop("user_id", None)
     session.pop("user_name", None)
     session.pop("user_email", None)
@@ -527,29 +704,358 @@ def index():
     )
 
 
+# ----------------------------------------------------------------------
+# Catálogo de Lotes
+# ----------------------------------------------------------------------
+def _require_user():
+    """Helper: valida sesión y acceso. Retorna (user_dict, error_response)."""
+    user_id = session.get("user_id")
+    if not user_id:
+        return None, (jsonify({"status": "error", "message": "No autenticado."}), 401)
+    user = database.get_user_by_id(user_id)
+    if not user:
+        return None, (jsonify({"status": "error", "message": "Usuario no encontrado."}), 401)
+    is_allowed, _, msg = database.check_user_access(user)
+    if not is_allowed:
+        return None, (jsonify({"status": "error", "message": msg}), 403)
+    return dict(user), None
+
+
+@app.route("/parcels")
+def parcels_view():
+    """Catálogo de lotes del usuario."""
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect("/login")
+    user = database.get_user_by_id(user_id)
+    if not user:
+        session.clear()
+        return redirect("/login")
+    is_allowed, days_left, msg = database.check_user_access(user)
+    if not is_allowed:
+        session.clear()
+        return render_template("login.html", error=msg)
+    parcels = database.get_user_parcels(user_id)
+    return render_template(
+        "parcels.html",
+        user_name=user["full_name"],
+        user_email=user["email"],
+        user_role=user["role"],
+        subscription_status=user["subscription_status"],
+        days_left=days_left,
+        parcels=parcels,
+    )
+
+
+@app.route("/api/parcels", methods=["GET"])
+def api_list_parcels():
+    """Lista todos los lotes del usuario autenticado."""
+    user, err = _require_user()
+    if err:
+        return err
+    parcels = database.get_user_parcels(user["id"])
+    return jsonify({"status": "ok", "parcels": parcels})
+
+
+@app.route("/api/parcels/save", methods=["POST"])
+def api_save_parcel():
+    """Guarda el lote actualmente cargado en la sesión para el usuario."""
+    user, err = _require_user()
+    if err:
+        return err
+
+    state = get_state()
+    field = state.get("field", {})
+    if not field:
+        return jsonify({"status": "error", "message": "No hay lote cargado en la sesión."}), 400
+
+    # Nombre puede venir del body JSON o del documento KML
+    body = request.get_json(silent=True) or {}
+    name = (body.get("name") or field.get("doc_name") or "Lote sin nombre").strip()
+    description = (body.get("description") or field.get("description") or "").strip()
+
+    # El contenido KML se obtiene del source_file si es el lote de ejemplo,
+    # o del campo raw_kml que el frontend puede enviar
+    kml_content = body.get("kml_content") or state.get("kml_raw") or ""
+    hectares = float(field.get("hectares") or 0.0)
+
+    if not kml_content:
+        return jsonify({"status": "error", "message": "No se pudo obtener el contenido KML del lote."}), 400
+
+    parcel_id = database.save_parcel(user["id"], name, description, kml_content, hectares)
+    return jsonify({
+        "status": "ok",
+        "message": f"Lote «{name}» guardado correctamente ({hectares:.2f} ha).",
+        "parcel_id": parcel_id,
+    })
+
+
+@app.route("/api/parcels/<int:parcel_id>", methods=["GET"])
+def api_get_parcel(parcel_id):
+    """Carga un lote guardado y lo activa en la sesión del usuario."""
+    user, err = _require_user()
+    if err:
+        return err
+    parcel = database.get_parcel(parcel_id, user["id"])
+    if not parcel:
+        return jsonify({"status": "error", "message": "Lote no encontrado."}), 404
+    # Cargar el KML en la sesión
+    try:
+        state = get_state()
+        payload = load_kml(state, parcel["kml_content"], parcel["name"])
+        payload["message"] = f"Lote «{parcel['name']}» cargado desde tu catálogo."
+        payload["parcel_id"] = parcel_id
+        # Guardar KML raw y vínculo en el estado para historial y re-guardado
+        state["kml_raw"] = parcel["kml_content"]
+        state["parcel_id"] = parcel_id
+        observability.emit(
+            "parcel.loaded",
+            user_id=user["id"],
+            parcel_id=parcel_id,
+            source="catalog",
+        )
+        return jsonify(payload)
+    except Exception as exc:
+        return jsonify({"status": "error", "message": f"Error al cargar el lote: {exc}"}), 400
+
+
+@app.route("/api/parcels/<int:parcel_id>", methods=["PATCH"])
+def api_update_parcel(parcel_id):
+    """Actualiza nombre y descripción de un lote."""
+    user, err = _require_user()
+    if err:
+        return err
+    body = request.get_json(silent=True) or {}
+    name = body.get("name", "").strip()
+    description = body.get("description", "").strip()
+    if not name:
+        return jsonify({"status": "error", "message": "El nombre no puede estar vacío."}), 400
+    updated = database.update_parcel(parcel_id, user["id"], name, description)
+    if not updated:
+        return jsonify({"status": "error", "message": "Lote no encontrado."}), 404
+    return jsonify({"status": "ok", "message": f"Lote «{name}» actualizado."})
+
+
+@app.route("/api/parcels/<int:parcel_id>", methods=["DELETE"])
+def api_delete_parcel(parcel_id):
+    """Elimina un lote del usuario."""
+    user, err = _require_user()
+    if err:
+        return err
+    deleted = database.delete_parcel(parcel_id, user["id"])
+    if not deleted:
+        return jsonify({"status": "error", "message": "Lote no encontrado."}), 404
+    return jsonify({"status": "ok", "message": "Lote eliminado."})
+
+
+@app.route("/api/parcels/<int:parcel_id>/history", methods=["GET"])
+def api_parcel_history(parcel_id):
+    """Historial de reportes de un lote."""
+    user, err = _require_user()
+    if err:
+        return err
+    history = database.get_parcel_report_history(parcel_id, user["id"])
+    return jsonify({"status": "ok", "history": history})
+
+
+# ----------------------------------------------------------------------
+# Conectores para visores externos (KMLEarthPro / Maple)
+# ----------------------------------------------------------------------
+@app.route("/api/catalog", methods=["GET"])
+def api_catalog():
+    """Catálogo liviano de lotes con enlaces para visores externos."""
+    user, err = _require_user()
+    if err:
+        return err
+    parcels = database.get_user_parcels(user["id"])
+    items = []
+    for parcel in parcels:
+        pid = parcel["id"]
+        items.append({
+            "id": pid,
+            "name": parcel["name"],
+            "description": parcel.get("description") or "",
+            "hectares": parcel.get("hectares"),
+            "created_at": parcel.get("created_at"),
+            "links": {
+                "self": f"/api/parcels/{pid}",
+                "data": f"/api/parcels/{pid}/data",
+                "kml": f"/api/parcels/{pid}/kml",
+                "geojson": f"/api/parcels/{pid}/geojson",
+                "history": f"/api/parcels/{pid}/history",
+            },
+        })
+    return jsonify({
+        "status": "ok",
+        "title": "Catálogo de lotes PreVuelo",
+        "count": len(items),
+        "parcels": items,
+    })
+
+
+@app.route("/api/parcels/<int:parcel_id>/data", methods=["GET"])
+def api_get_parcel_data(parcel_id):
+    """Datos normalizados del lote sin mutar la sesión del usuario."""
+    user, err = _require_user()
+    if err:
+        return err
+    parcel = database.get_parcel(parcel_id, user["id"])
+    if not parcel:
+        return jsonify({"status": "error", "message": "Lote no encontrado."}), 404
+
+    try:
+        parsed = parse_kml(parcel["kml_content"], default_name=parcel["name"])
+        history = database.get_parcel_report_history(parcel_id, user["id"], limit=1)
+        parameters = dict(DEFAULT_PARAMETERS)
+        if history:
+            try:
+                saved_params = json.loads(history[0]["parameters_json"])
+                if isinstance(saved_params, dict):
+                    parameters.update(saved_params)
+            except (TypeError, ValueError):
+                pass
+        report = calcular_informe_predictivo(
+            parsed, parameters, parameters.get("wind_speed", DEFAULT_PARAMETERS["wind_speed"])
+        )
+        observability.emit(
+            "parcel.data_exported", user_id=user["id"], parcel_id=parcel_id, format="normalized"
+        )
+        return jsonify({
+            "status": "ok",
+            "parcel": {
+                "id": parcel_id,
+                "name": parcel["name"],
+                "description": parcel.get("description") or "",
+                "hectares": parcel.get("hectares"),
+                "created_at": parcel.get("created_at"),
+            },
+            "field": parsed,
+            "parameters": parameters,
+            "report": report,
+            "links": {
+                "kml": f"/api/parcels/{parcel_id}/kml",
+                "geojson": f"/api/parcels/{parcel_id}/geojson",
+            },
+        })
+    except Exception as exc:
+        return jsonify({"status": "error", "message": f"No se pudo preparar el lote: {exc}"}), 400
+
+
+@app.route("/api/parcels/<int:parcel_id>/kml", methods=["GET"])
+def api_download_parcel_kml(parcel_id):
+    """Descarga el KML original para abrirlo en KMLEarthPro u otro visor."""
+    user, err = _require_user()
+    if err:
+        return err
+    parcel = database.get_parcel(parcel_id, user["id"])
+    if not parcel:
+        return jsonify({"status": "error", "message": "Lote no encontrado."}), 404
+
+    observability.emit(
+        "parcel.data_exported", user_id=user["id"], parcel_id=parcel_id, format="kml"
+    )
+    return send_file(
+        io.BytesIO(parcel["kml_content"].encode("utf-8")),
+        mimetype="application/vnd.google-earth.kml+xml",
+        as_attachment=True,
+        download_name=f"{_safe_download_name(parcel['name'])}.kml",
+    )
+
+
+@app.route("/api/parcels/<int:parcel_id>/geojson", methods=["GET"])
+def api_get_parcel_geojson(parcel_id):
+    """GeoJSON de zonas y obstáculos para motores tipo MapLibre / Cesium."""
+    user, err = _require_user()
+    if err:
+        return err
+    parcel = database.get_parcel(parcel_id, user["id"])
+    if not parcel:
+        return jsonify({"status": "error", "message": "Lote no encontrado."}), 404
+
+    try:
+        parsed = parse_kml(parcel["kml_content"], default_name=parcel["name"])
+        geojson = _parsed_to_geojson(parsed, parcel)
+        observability.emit(
+            "parcel.data_exported", user_id=user["id"], parcel_id=parcel_id, format="geojson"
+        )
+        return jsonify(geojson)
+    except Exception as exc:
+        return jsonify({"status": "error", "message": f"No se pudo generar el GeoJSON: {exc}"}), 400
+
+
 @app.route("/api/report", methods=["GET"])
 def get_report():
-    """Informe del visitante: lote, parametros y metricas de rentabilidad."""
+    """Informe del usuario: lote, parametros y metricas de rentabilidad."""
+    _, err = _require_user()
+    if err:
+        return err
     return jsonify(build_payload(get_state()))
 
 
 @app.route("/api/status", methods=["GET"])
 def get_status():
     """Alias de compatibilidad de /api/report."""
+    _, err = _require_user()
+    if err:
+        return err
     return jsonify(build_payload(get_state()))
+
+
+@app.route("/api/health", methods=["GET"])
+def health():
+    """Endpoint público para monitoreo (Maple / OTLP)."""
+    return jsonify({
+        "status": "ok",
+        "service": "prevuelo",
+        "time": datetime.utcnow().isoformat() + "Z",
+    })
 
 
 @app.route("/api/import_kml", methods=["POST"])
 def import_kml():
     """Importa un KML (multipart, campo kml_file) y devuelve el informe."""
+    user, err = _require_user()
+    if err:
+        return err
     file = request.files.get("kml_file")
     if not file or not file.filename:
         return jsonify({"status": "error", "message": "No se recibio ningun archivo KML."}), 400
 
+    saved = False
     try:
-        payload = load_kml(get_state(), file, file.filename)
+        raw_bytes = file.read()
+        kml_text = raw_bytes.decode("utf-8", errors="replace")
+        state = get_state()
+        # Guardamos el contenido raw para poder persistir luego en parcels
+        state["kml_raw"] = kml_text
+        state["parcel_id"] = None
+        payload = load_kml(state, kml_text, file.filename)
+
+        # Persistencia en base de datos vinculada al usuario autenticado
+        try:
+            parcel_id = database.save_parcel(
+                user_id=user["id"],
+                name=payload["doc_name"],
+                description=payload["description"],
+                kml_content=kml_text,
+                hectares=payload["report"]["hectares"],
+            )
+            state["parcel_id"] = parcel_id
+            payload["parcel_id"] = parcel_id
+            _record_report_history(state)
+            saved = True
+            observability.emit(
+                "parcel.imported",
+                user_id=user["id"],
+                parcel_id=parcel_id,
+                hectares=payload["report"]["hectares"],
+                source=file.filename,
+            )
+        except Exception as db_err:
+            print(f"Aviso: no se pudo persistir el lote en BD: {db_err}")
+
         payload["message"] = (
-            f"KML '{payload['doc_name']}' analizado: "
+            f"KML '{payload['doc_name']}' analizado{' y guardado' if saved else ''}: "
             f"{payload['report']['hectares']} ha, "
             f"{payload['report']['zone_count']} ambientes."
         )
@@ -564,13 +1070,22 @@ def import_kml():
 @app.route("/api/load_default_kml", methods=["POST"])
 def load_default_kml():
     """Recarga el lote de ejemplo test_mapa.kml."""
+    user, err = _require_user()
+    if err:
+        return err
     path = os.path.join(BASE_DIR, "test_mapa.kml")
     if not os.path.isfile(path):
         return jsonify({"status": "error", "message": "No se encontro test_mapa.kml."}), 400
 
     try:
-        payload = load_kml(get_state(), path, "test_mapa.kml")
+        with open(path, encoding="utf-8", errors="replace") as f:
+            kml_text = f.read()
+        state = get_state()
+        state["kml_raw"] = kml_text
+        state["parcel_id"] = None
+        payload = load_kml(state, path, "test_mapa.kml")
         payload["message"] = "Lote de ejemplo test_mapa.kml cargado."
+        observability.emit("parcel.example_loaded", user_id=user["id"])
         return jsonify(payload)
     except Exception as exc:
         return jsonify({"status": "error", "message": f"Error al cargar el lote: {exc}"}), 400
@@ -579,6 +1094,9 @@ def load_default_kml():
 @app.route("/api/report/config", methods=["POST"])
 def configure_report():
     """Actualiza precio, ahorro, velocidad y viento; recalcula el informe."""
+    user, err = _require_user()
+    if err:
+        return err
     state = get_state()
     if not state["field"]:
         return jsonify({"status": "error", "message": "Cargue un KML antes de configurar."}), 400
@@ -622,13 +1140,141 @@ def configure_report():
         state["parameters"]["droplet_diameter"] = round(droplet, 1)
 
     payload = recompute_report(state)
+    _record_report_history(state)
     payload["message"] = "Parametros actualizados y reporte recalculado."
+    observability.emit(
+        "report.recomputed",
+        user_id=user["id"],
+        parcel_id=state.get("parcel_id"),
+        roi_percent=state["predictive_report"].get("roi_percent"),
+    )
     return jsonify(payload)
+
+
+def _pdf_page(canvas, doc):
+    """Fondo papel, marcas de registro y pie de página del tema 'Plano de campo'."""
+    width, height = A4
+    canvas.saveState()
+    canvas.setFillColor(PDF_PAPER)
+    canvas.rect(0, 0, width, height, stroke=0, fill=1)
+
+    margin = 12 * mm
+    tick = 5 * mm
+    canvas.setStrokeColor(PDF_RULE)
+    canvas.setLineWidth(0.5)
+    for x, x_dir in ((margin, 1), (width - margin, -1)):
+        for y, y_dir in ((margin, 1), (height - margin, -1)):
+            canvas.line(x, y, x + tick * x_dir, y)
+            canvas.line(x, y, x, y + tick * y_dir)
+
+    canvas.line(margin, 15 * mm, width - margin, 15 * mm)
+    canvas.setFillColor(PDF_INK_3)
+    canvas.setFont(PDF_UI_FONT, 7)
+    canvas.drawString(margin, 9 * mm, "PreVuelo · Plano de campo")
+    canvas.drawRightString(width - margin, 9 * mm, f"Pág. {doc.page}")
+    canvas.restoreState()
+
+
+class VerdictBand(Flowable):
+    """Banda de veredicto a todo el ancho, con sello levemente rotado."""
+
+    def __init__(self, label, detail, color):
+        Flowable.__init__(self)
+        self.label = label
+        self.detail = detail
+        self.color = color
+        self.height = 18 * mm
+        self.width = 178 * mm
+
+    def wrap(self, availWidth, availHeight):
+        self.width = availWidth
+        return self.width, self.height
+
+    def draw(self):
+        canvas = self.canv
+        canvas.saveState()
+        canvas.setFillColor(self.color)
+        canvas.rect(0, 0, self.width, self.height, stroke=0, fill=1)
+
+        canvas.setFillColor(colors.white)
+        canvas.setFont(PDF_UI_BOLD, 10.5)
+        canvas.drawString(6 * mm, self.height / 2 + 1.5 * mm, f"VEREDICTO · {self.label}")
+        canvas.setFont(PDF_UI_FONT, 7)
+        canvas.setFillColor(PDF_PAPER)
+        canvas.drawString(6 * mm, self.height / 2 - 4 * mm, self.detail[:110])
+
+        stamp_w, stamp_h = 44 * mm, 11 * mm
+        x = self.width - stamp_w - 5 * mm
+        y = (self.height - stamp_h) / 2
+        canvas.setFillColor(PDF_PAPER_RAISED)
+        canvas.rect(x, y, stamp_w, stamp_h, stroke=0, fill=1)
+        canvas.setFillColor(self.color)
+        canvas.saveState()
+        canvas.translate(x + stamp_w / 2, y + stamp_h / 2)
+        canvas.rotate(-1.2)
+        canvas.setFont(PDF_UI_BOLD, 10)
+        canvas.drawCentredString(0, -3.2, self.label)
+        canvas.restoreState()
+        canvas.restoreState()
+
+
+def _pdf_style(name, font=PDF_UI_FONT, size=8.2, leading=None, color=PDF_INK,
+               alignment=0, space_after=0):
+    return ParagraphStyle(
+        name,
+        fontName=font,
+        fontSize=size,
+        leading=leading or size * 1.35,
+        textColor=color,
+        alignment=alignment,
+        spaceAfter=space_after,
+    )
+
+
+def _section_rule(label):
+    style = _pdf_style(f"section-{label}", PDF_UI_BOLD, 8, color=PDF_GREEN)
+    table = Table(
+        [[Paragraph(escape(label.upper()), style)]],
+        colWidths=[178 * mm],
+    )
+    table.setStyle(TableStyle([
+        ("LINEBELOW", (0, 0), (-1, 0), 0.6, PDF_GREEN),
+        ("LEFTPADDING", (0, 0), (-1, 0), 0),
+        ("RIGHTPADDING", (0, 0), (-1, 0), 0),
+        ("TOPPADDING", (0, 0), (-1, 0), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, 0), 4),
+    ]))
+    return table
+
+
+def _ledger_style(header_bg=PDF_INK, value_col=1):
+    return TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), header_bg),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), PDF_UI_BOLD),
+        ("FONTSIZE", (0, 0), (-1, 0), 7.5),
+        ("FONTNAME", (0, 1), (0, -1), PDF_UI_FONT),
+        ("FONTNAME", (value_col, 1), (-1, -1), PDF_MONO_FONT),
+        ("FONTSIZE", (0, 1), (-1, -1), 8),
+        ("TEXTCOLOR", (0, 1), (-1, -1), PDF_INK),
+        ("LINEBELOW", (0, 0), (-1, 0), 0.8, PDF_INK),
+        ("LINEBELOW", (0, 1), (-1, -1), 0.25, PDF_GRID),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [PDF_PAPER, PDF_PAPER_RAISED]),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("ALIGN", (1, 1), (-1, -1), "RIGHT"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 3.5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5),
+    ])
 
 
 @app.route("/api/report_pdf", methods=["GET"])
 def report_pdf():
     """Genera y descarga el informe PDF del lote actual."""
+    _, err = _require_user()
+    if err:
+        return err
     state = get_state()
     report = state.get("predictive_report")
     field = state.get("field") or {}
@@ -636,46 +1282,82 @@ def report_pdf():
         return jsonify({"status": "error", "message": "No hay informe disponible. Cargue un KML."}), 400
 
     params = state["parameters"]
+    recommended = report.get("recommended") or {}
+    verdict_map = {
+        "optimo": ("APLICAR", PDF_GREEN),
+        "aceptable": ("APLICAR", PDF_GREEN),
+        "precaucion": ("PRECAUCIÓN", PDF_OCHRE),
+        "no_aplicar": ("NO APLICAR", PDF_RED),
+    }
+    verdict_label, verdict_color = verdict_map.get(
+        recommended.get("wind_status"), ("REVISAR", PDF_INK)
+    )
+    wind_detail = (
+        f"{recommended.get('wind_label', 'Viento no informado')} · "
+        f"{params['wind_speed']} m/s · gota {params.get('droplet_diameter', 300)} micrones"
+    )
+
     buf = io.BytesIO()
     doc = SimpleDocTemplate(
         buf,
         pagesize=A4,
         topMargin=16 * mm,
-        bottomMargin=16 * mm,
+        bottomMargin=20 * mm,
         leftMargin=16 * mm,
         rightMargin=16 * mm,
-        title="Reporte Predictivo de Rentabilidad",
+        title="Reporte Predictivo de Rentabilidad · PreVuelo",
+        author="PreVuelo",
     )
-    styles = getSampleStyleSheet()
+
     elements = []
-    
-    # Agregar Logo
-    logo_path = os.path.join(BASE_DIR, "static", "logo-prevuelo.png")
+    elements.append(VerdictBand(verdict_label, wind_detail, verdict_color))
+    elements.append(Spacer(1, 9))
+
+    doc_name = field.get("doc_name", "Lote sin nombre")
+    generated = datetime.now().strftime("%d/%m/%Y %H:%M")
+    title_style = _pdf_style("pdf-title", PDF_UI_BOLD, 16, leading=19, color=PDF_INK)
+    meta_style = _pdf_style("pdf-meta", PDF_MONO_FONT, 7.5, color=PDF_INK_3)
+    title_block = Paragraph("Reporte Predictivo<br/>de Rentabilidad", title_style)
+    meta_block = Paragraph(
+        escape(f"LOTE · {doc_name} · {report['hectares']} HA · {generated}"),
+        meta_style,
+    )
+
+    logo_path = os.path.join(BASE_DIR, "static", "logo-futurista.png")
     if os.path.isfile(logo_path):
-        elements.append(Image(logo_path, width=40 * mm, height=40 * mm))
-        elements.append(Spacer(1, 10))
+        logo = Image(logo_path, width=18 * mm, height=18 * mm)
+        header = Table(
+            [[title_block, logo], [meta_block, Paragraph("", meta_style)]],
+            colWidths=[156 * mm, 22 * mm],
+        )
+        header.setStyle(TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("ALIGN", (1, 0), (1, 0), "RIGHT"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ("TOPPADDING", (0, 0), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, 0), 3),
+        ]))
+    else:
+        header = Table([[title_block], [meta_block]], colWidths=[178 * mm])
+        header.setStyle(TableStyle([
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ("TOPPADDING", (0, 0), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, 0), 3),
+        ]))
+    elements.append(header)
 
-    title_style = styles["Title"]
-    title_style.textColor = colors.HexColor("#1F3B2C")
-    title_style.fontSize = 20
-    title_style.spaceAfter = 4
-
-    elements.append(Paragraph("Reporte Predictivo de Rentabilidad", title_style))
-    elements.append(Paragraph(
-        f"<font color='#5B6B63'>{escape(field.get('doc_name', 'Lote sin nombre'))} &nbsp;|&nbsp; "
-        f"{report['hectares']} ha &nbsp;|&nbsp; {datetime.now().strftime('%d/%m/%Y %H:%M')}</font>",
-        styles["Normal"],
-    ))
+    description = (field.get("description") or "").strip()
+    if description:
+        elements.append(Spacer(1, 4))
+        elements.append(Paragraph(
+            escape(description[:400]),
+            _pdf_style("pdf-desc", PDF_UI_FONT, 8, color=PDF_INK_3),
+        ))
     elements.append(Spacer(1, 10))
 
-    description = field.get("description") or ""
-    if description:
-        elements.append(Paragraph(
-            f"<font size=8.5 color='#5B6B63'>{escape(description[:400])}</font>",
-            styles["Normal"],
-        ))
-        elements.append(Spacer(1, 10))
-
+    elements.append(_section_rule("Resumen de operación"))
     summary = [
         ["Indicador", "Valor"],
         ["Superficie del lote", f"{report['hectares']} ha"],
@@ -685,75 +1367,43 @@ def report_pdf():
         ["Ancho de faja", f"{report['swath_width']} m"],
         ["Costo operativo total", f"USD {report['cost_total_usd']}"],
         [f"Ahorro de caldo ({report['savings_percent']}%)", f"{report['savings_liters']} L"],
-        ["Ahorro economico estimado", f"USD {report['cost_savings_usd']}"],
-        ["ROI / Retorno de inversion", f"{report['roi_percent']} %"],
+        ["Ahorro económico estimado", f"USD {report['cost_savings_usd']}"],
+        ["ROI / Retorno de inversión", f"{report['roi_percent']} %"],
         ["Riesgo de deriva por viento", f"{report['drift_estimate_percent']} %"],
         ["Diámetro de gota configurado", f"{report.get('droplet_diameter', 300)} micrones"],
-        ["Ambientes / obstaculos", f"{report['zone_count']} / {report['obstacle_count']}"],
+        ["Ambientes / obstáculos", f"{report['zone_count']} / {report['obstacle_count']}"],
     ]
-    summary_table = Table(summary, colWidths=[100 * mm, 62 * mm])
-    summary_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1F3B2C")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#B9C7BF")),
-        ("ALIGN", (1, 1), (1, -1), "RIGHT"),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F3F7F4")]),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+    summary_table = Table(summary, colWidths=[118 * mm, 60 * mm])
+    summary_table.setStyle(_ledger_style(PDF_INK))
     elements.append(summary_table)
-    elements.append(Spacer(1, 14))
+    elements.append(Spacer(1, 11))
 
-    recommended = report.get("recommended") or {}
     if recommended:
-        elements.append(Paragraph(
-            "<font color='#1F3B2C' size=11><b>Configuracion ideal de aplicacion</b></font>",
-            styles["Normal"],
-        ))
-        elements.append(Spacer(1, 6))
+        elements.append(_section_rule("Configuración ideal de aplicación"))
         rec_rows = [
             ["Variable", "Valor recomendado"],
-            ["Altitud de aplicacion", f"{recommended.get('altitude_m', 0)} m"],
+            ["Altitud de aplicación", f"{recommended.get('altitude_m', 0)} m"],
             ["Velocidad de avance", f"{recommended.get('speed_m_s', 0)} m/s"],
-            ["Separacion entre pasadas", f"{recommended.get('swath_width_m', 0)} m"],
+            ["Separación entre pasadas", f"{recommended.get('swath_width_m', 0)} m"],
             ["Caudal requerido", f"{recommended.get('flow_rate_l_min', 0)} L/min"],
             ["Cantidad de pasadas", f"{recommended.get('passes', 0)}"],
             ["Distancia estimada", f"{recommended.get('distance_km', 0)} km"],
             ["Recargas de tanque (40 L)", f"{recommended.get('tank_refills', 0)}"],
-            ["Baterias estimadas (12 min)", f"{recommended.get('battery_cycles', 0)}"],
+            ["Baterías estimadas (12 min)", f"{recommended.get('battery_cycles', 0)}"],
             ["Estado del viento", recommended.get("wind_label", "-")],
-            ["Diámetro de gota sugerido", f"{recommended.get('droplet_diameter_microns', 300)} μm"],
+            ["Diámetro de gota sugerido", f"{recommended.get('droplet_diameter_microns', 300)} micrones"],
         ]
-        rec_table = Table(rec_rows, colWidths=[100 * mm, 62 * mm])
-        rec_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2E5C45")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#B9C7BF")),
-            ("ALIGN", (1, 1), (1, -1), "RIGHT"),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F3F7F4")]),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-        ]))
+        rec_table = Table(rec_rows, colWidths=[118 * mm, 60 * mm])
+        rec_table.setStyle(_ledger_style(PDF_GREEN))
         elements.append(rec_table)
-        elements.append(Spacer(1, 8))
-
+        elements.append(Spacer(1, 6))
+        note_style = _pdf_style("pdf-note", PDF_UI_FONT, 7.8, color=PDF_INK_3)
         for note in recommended.get("notes", []):
-            elements.append(Paragraph(
-                f"<font size=8.5 color='#5B6B63'>- {escape(note)}</font>",
-                styles["Normal"],
-            ))
-        elements.append(Spacer(1, 14))
+            elements.append(Paragraph(f"— {escape(note)}", note_style))
+        elements.append(Spacer(1, 11))
 
     if report.get("zones"):
-        elements.append(Paragraph(
-            "<font color='#1F3B2C' size=11><b>Detalle por ambiente</b></font>",
-            styles["Normal"],
-        ))
-        elements.append(Spacer(1, 6))
+        elements.append(_section_rule("Detalle por ambiente"))
         zone_rows = [["Ambiente", "Superficie", "Dosis", "Caldo", "Costo"]]
         for zone in report["zones"]:
             zone_rows.append([
@@ -763,50 +1413,33 @@ def report_pdf():
                 f"{zone['liters']} L",
                 f"USD {zone['cost_usd']}",
             ])
-        zone_table = Table(zone_rows, colWidths=[56 * mm, 26 * mm, 26 * mm, 26 * mm, 28 * mm])
-        zone_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2E5C45")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-            ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#B9C7BF")),
-            ("ALIGN", (1, 1), (-1, -1), "RIGHT"),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F3F7F4")]),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ]))
+        zone_table = Table(
+            zone_rows,
+            colWidths=[58 * mm, 24 * mm, 26 * mm, 28 * mm, 42 * mm],
+        )
+        zone_table.setStyle(_ledger_style(PDF_GREEN))
         elements.append(zone_table)
-        elements.append(Spacer(1, 14))
+        elements.append(Spacer(1, 11))
 
+    elements.append(_section_rule("Parámetros de cálculo"))
+    param_text = (
+        f"USD {params['price_per_hectare']}/ha · ahorro {params['savings_percent']}% · "
+        f"velocidad {params['application_speed']} m/s · pasadas {params.get('swath_width', 8)} m · "
+        f"viento {params['wind_speed']} m/s · gota {params.get('droplet_diameter', 300)} micrones"
+    )
+    elements.append(Paragraph(escape(param_text), meta_style))
+    elements.append(Spacer(1, 8))
     elements.append(Paragraph(
-        "<font size=8 color='#5B6B63'>Parametros: "
-        f"USD {params['price_per_hectare']}/ha &nbsp;|&nbsp; "
-        f"ahorro {params['savings_percent']}% &nbsp;|&nbsp; "
-        f"velocidad {params['application_speed']} m/s &nbsp;|&nbsp; "
-        f"pasadas {params.get('swath_width', 8)} m &nbsp;|&nbsp; "
-        f"viento {params['wind_speed']} m/s &nbsp;|&nbsp; "
-        f"gota {params.get('droplet_diameter', 300)} μm</font>",
-        styles["Normal"],
+        "Los valores son estimaciones pre-aplicación y no reemplazan una prescripción agronómica.",
+        _pdf_style("pdf-legal", PDF_UI_FONT, 7.5, color=PDF_INK_3),
     ))
-    elements.append(Spacer(1, 6))
+    elements.append(Spacer(1, 10))
     elements.append(Paragraph(
-        "<font size=8 color='#8A9A91'>Generado por el Reporte Predictivo de Rentabilidad Agricola. "
-        "Los valores son estimaciones pre-aplicacion y no reemplazan una prescripcion agronomica.</font>",
-        styles["Normal"],
-    ))
-    
-    # Agregar Footer con datos de la agencia
-    elements.append(Spacer(1, 20))
-    elements.append(Paragraph(
-        "<hr color='#B9C7BF' size=0.5>",
-        styles["Normal"]
-    ))
-    elements.append(Paragraph(
-        "Desarrollado por <b>guruweb.com.ar</b> | WhatsApp: +54 9 2657 284903",
-        styles["Normal"]
+        "Desarrollado por <b>guruweb.com.ar</b> · WhatsApp: +54 9 2657 284903",
+        _pdf_style("pdf-agency", PDF_UI_FONT, 7.5, color=PDF_INK_3),
     ))
 
-    doc.build(elements)
+    doc.build(elements, onFirstPage=_pdf_page, onLaterPages=_pdf_page)
     buf.seek(0)
     filename = f"Reporte_Rentabilidad_{_slug(field.get('doc_name'))}.pdf"
     return send_file(buf, as_attachment=True, download_name=filename, mimetype="application/pdf")

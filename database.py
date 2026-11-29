@@ -82,6 +82,109 @@ def init_db():
     conn.close()
 
 
+def save_parcel(user_id, name, description, kml_content, hectares):
+    """Guarda un nuevo lote vinculado al usuario. Retorna el id del lote creado."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "INSERT INTO parcels (user_id, name, description, kml_content, hectares) VALUES (?, ?, ?, ?, ?)",
+        (user_id, name, description, kml_content, hectares),
+    )
+    parcel_id = cursor.lastrowid
+    conn.commit()
+    conn.close()
+    return parcel_id
+
+
+def update_parcel(parcel_id, user_id, name, description):
+    """Actualiza el nombre y descripción de un lote del usuario. Retorna True si se modificó."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE parcels SET name = ?, description = ? WHERE id = ? AND user_id = ?",
+        (name, description, parcel_id, user_id),
+    )
+    affected = cursor.rowcount
+    conn.commit()
+    conn.close()
+    return affected > 0
+
+
+def delete_parcel(parcel_id, user_id):
+    """Elimina un lote del usuario (en cascada borra su historial de reportes). Retorna True si se eliminó."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM parcels WHERE id = ? AND user_id = ?", (parcel_id, user_id))
+    affected = cursor.rowcount
+    conn.commit()
+    conn.close()
+    return affected > 0
+
+
+def get_user_parcels(user_id):
+    """Lista todos los lotes de un usuario, ordenados por fecha de creación (más reciente primero)."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT id, user_id, name, description, hectares, created_at FROM parcels WHERE user_id = ? ORDER BY created_at DESC, id DESC",
+        (user_id,),
+    )
+    parcels = [dict(row) for row in cursor.fetchall()]
+    conn.close()
+    return parcels
+
+
+def get_latest_parcel_by_user(user_id):
+    """Obtiene el último lote cargado por el usuario con su contenido KML."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT * FROM parcels WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 1",
+        (user_id,),
+    )
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def get_parcel(parcel_id, user_id):
+    """Obtiene un lote (con contenido KML) verificando que pertenezca al usuario."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM parcels WHERE id = ? AND user_id = ?", (parcel_id, user_id))
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def get_parcel_report_history(parcel_id, user_id, limit=10):
+    """Retorna el historial de reportes de un lote (sin JSON gigante, solo timestamps y métricas clave)."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        """SELECT id, parameters_json, metrics_json, created_at
+           FROM reports_history
+           WHERE parcel_id = ? AND user_id = ?
+           ORDER BY created_at DESC, id DESC LIMIT ?""",
+        (parcel_id, user_id, limit),
+    )
+    rows = [dict(r) for r in cursor.fetchall()]
+    conn.close()
+    return rows
+
+
+def save_report_history(parcel_id, user_id, parameters_json, metrics_json):
+    """Guarda un reporte calculado en el historial del lote."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "INSERT INTO reports_history (parcel_id, user_id, parameters_json, metrics_json) VALUES (?, ?, ?, ?)",
+        (parcel_id, user_id, parameters_json, metrics_json),
+    )
+    conn.commit()
+    conn.close()
+
+
 def check_user_access(user):
     """
     Evalúa si el usuario tiene acceso permitido al SaaS:

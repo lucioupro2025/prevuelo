@@ -1,5 +1,9 @@
 # Reporte Predictivo de Rentabilidad Agrícola
 
+
+
+
+
 Herramienta de análisis pre-aplicación: toma un **lote real en formato KML** (QGIS, WebODM, DJI Terra, Mavic 3M) y entrega, antes de mover un solo litro de caldo, la **superficie, el volumen necesario, el tiempo de labor, el costo operativo, el ahorro estimado, el ROI, el riesgo de deriva por viento y la configuración ideal de aplicación**.
 
 El resultado se muestra en pantalla desde el primer segundo y puede descargarse como **informe PDF**.

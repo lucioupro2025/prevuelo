@@ -5,9 +5,9 @@ Este documento registra en tiempo real el progreso de desarrollo, las decisiones
 ---
 
 ## 📌 Estado Actual del Proyecto
-* **Fase:** Etapa 1 implementada (autenticación, BD local y login). **Etapa 1.5 cerrada:** tema *"Plano de campo"* aprobado y aplicado a las dos plantillas de producción. Siguiente: Etapa 2 (catálogo de lotes / historial de reportes) y D.10 (PDF).
+* **Fase:** Etapa 1, catálogo de lotes y D.10 implementados y verificados. **Etapa 1.5 cerrada:** tema *"Plano de campo"* aprobado y aplicado también al PDF. Conectores para visores externos (KMLEarthPro / Maple) verificados. Siguiente: commit y despliegue (Paso 8).
 * **Fecha de inicio:** 2026-11-29
-* **Última actualización:** 2026-11-29 15:56
+* **Última actualización:** 2026-11-29 17:11
 * **Entorno actual:** Localhost (`http://localhost:8080`). Verificaciones adicionales en instancia temporal `127.0.0.1:8099`.
 * **Motor de BD actual:** SQLite local (`prevuelo.db`) con abstracción para fácil migración a MySQL / MariaDB (Hostinger).
 * **Sistema de diseño:** `design.md` (estado **aplicado**) + `static/tokens.css` + `static/fonts.css` + `static/fonts/` + `static/app.css` + `templates/base.html`. `static/theme-preview.html` queda como espécimen de referencia.
@@ -40,9 +40,9 @@ Este documento registra en tiempo real el progreso de desarrollo, las decisiones
 - [x] **D.7** Auto-hospedar Archivo + IBM Plex Mono en `static/fonts/` (woff2; 34.928 B + ~45 KB).
 - [x] **D.8** Re-verificación: HTML/JS/CSS balanceados, IDs únicos, tokens resueltos, 0 overflow a 320–1440, validación inline y mapeo de viento probados en DOM real. *Queda axe automatizado como refinement (no bloqueante).*
 - [x] **D.9** `design.md` final con los tokens y decisiones efectivamente aplicados.
-- [ ] **D.10** Alinear el PDF (`main.py`, `/api/report_pdf`, líneas ~629–812) al tema: hoy conserva su paleta verde/beige propia. No bloquea la UI.
+- [x] **D.10** Alinear el PDF (`main.py`, `/api/report_pdf`) al tema "Plano de campo": papel cálido, tinta, verde/ocre/rojo, fuentes del tema y banda de veredicto.
 
-- [ ] **Paso 7:** Persistencia de lotes KML por usuario en la tabla `parcels` (para que cada usuario guarde sus propios campos).
+- [x] **Paso 7:** Persistencia de lotes KML por usuario en la tabla `parcels` (para que cada usuario guarde sus propios campos). Catálogo completo implementado (CRUD + pantalla + API).
 - [ ] **Paso 8:** Preparación para despliegue en Hostinger (configuración de variables de entorno para MySQL de Hostinger).
 
 ---
@@ -144,13 +144,64 @@ Este documento registra en tiempo real el progreso de desarrollo, las decisiones
 * **Nota de sesión:** en esta sesión el modelo no pudo abrir imágenes, así que la comprobación visual se complementó con medición programática; las capturas quedaron en `%TEMP%\opencode\shots2\`. La aprobación visual del tema la dio el usuario sobre el espécimen.
 * **Pendiente no bloqueante:** pasar axe automatizado y alinear el PDF al tema (D.10).
 
+### [2026-11-29 16:58] - Cierre de Fase 1, protección de API y conectores "esteroides"
+
+* **Persistencia real:** `_new_state()` ahora reconstruye el último lote desde `parcels` cuando hay usuario autenticado (KML raw incluido); `/api/import_kml` guarda el KML con `database.save_parcel`, vincula `parcel_id` al estado y registra la primera fila de `reports_history`. El mensaje de importación distingue "analizado" de "analizado y guardado" si la BD falla.
+* **Historial:** agregado `_record_report_history(state)`; se llama al importar y en cada `/api/report/config`, guardando `parameters_json` + `metrics_json` con el `parcel_id` correcto.
+* **Sesión:** login y registro limpian `sid` para forzar un estado nuevo leído desde BD; logout también lo limpia.
+* **Seguridad:** `/api/report`, `/api/status`, `/api/import_kml`, `/api/load_default_kml`, `/api/report/config` y `/api/report_pdf` ahora usan `_require_user()` (401 sin sesión, 403 si suscripción vencida). Las rutas de catálogo ya verificaban propiedad por `user_id`.
+* **Conectores para KMLEarthPro / visores externos:**
+  * `GET /api/catalog` → catálogo liviano con enlaces `self`, `data`, `kml`, `geojson`, `history`.
+  * `GET /api/parcels/<id>/data` → KML parseado + parámetros del último historial + informe, sin mutar la sesión.
+  * `GET /api/parcels/<id>/kml` → descarga del KML original con MIME `application/vnd.google-earth.kml+xml` (abrir directo en KML Earth Pro).
+  * `GET /api/parcels/<id>/geojson` → `FeatureCollection` con zonas ( polígonos), obstáculos y home point (puntos), con `bbox` y metadatos.
+* **Conector para Maple (observabilidad):** nuevo `observability.py`. Emite logs JSON estructurados a stdout y, si se configura `OTEL_EXPORTER_OTLP_ENDPOINT` + `OTEL_EXPORTER_OTLP_HEADERS`, envía logs OTLP `/v1/logs` sin dependencias nuevas. Se instrumentaron importación, carga desde catálogo, recálculo y exportaciones. `GET /api/health` queda público para monitoreo.
+* **Investigación de repos:** `MapleTechLabs/maple` resultó ser observabilidad OpenTelemetry/ClickHouse (no es SIG); por eso se integró como telemetría, no como visor. `mapconcierge/KMLEarthPro` sí es el visor KML 2.3 3D (Navara/Cesium/MapLibre); por eso se integró vía KML/GeoJSON.
+* **Logo del PDF:** `main.py` usa `static/logo-futurista.png` (copia del logo oficial), sin tocar el monograma `PV` de la UI.
+* **Verificación:** ejecutada; ver entrada `[2026-11-29 16:59]`.
+
+### [2026-11-29 16:59] - Verificación local real de persistencia y conectores
+
+* **Comandos:** `python -m py_compile main.py database.py observability.py` → OK. Test client de Flask contra `prevuelo.db` real, con la credencial `test@prevuelo.com` / `Prevuelo2026`.
+* **Flujo verificado:**
+  1. Sin sesión: `/api/report` → **401**, `/api/catalog` → **401**; `/api/health` → **200**.
+  2. `POST /login` → 302; `/api/report` autenticado → 200.
+  3. `POST /api/import_kml` con `test_mapa.kml` → 200, `parcel_id=3`, mensaje *"analizado y guardado"*; fila nueva en `parcels` (conteo 1 → 2 para el usuario).
+  4. `/api/parcels/3/kml` → 200 con MIME KML y contenido `<kml`; `/api/parcels/3/geojson` → 200, `FeatureCollection` con 5 features; `/api/parcels/3/data` → 200 con 30,87 ha; `/api/catalog` → 200 con enlaces.
+  5. `POST /api/report/config` con precio 210 → 200; `reports_history` quedó con 2 filas y la última tiene `price_per_hectare=210`.
+  6. Cliente nuevo + login → `/api/report` devolvió `parcel_id=3` y `source_file` igual al nombre del lote guardado: **la persistencia sobrevive a una sesión nueva**.
+  7. `/api/report_pdf` → 200 y cuerpo `%PDF`.
+  8. Usuario registrado aparte → `/api/parcels/3/kml` y `/geojson` → **404**: la propiedad se respeta.
+* **Bug detectado y corregido durante la prueba:** `get_parcel_report_history`, `get_user_parcels` y `get_latest_parcel_by_user` ordenaban solo por `created_at`; dos filas creadas en el mismo segundo podían devolver la más vieja. Se agregó `id DESC` como desempate en los tres métodos.
+* **Telemetría:** los logs estructurados se imprimieron correctamente (`parcel.imported`, `parcel.data_exported`, `report.recomputed`). No se envió nada a OTLP porque no está configurado `OTEL_EXPORTER_OTLP_ENDPOINT`, que es el comportamiento esperado en local.
+
+### [2026-11-29 17:01] - Verificación visual de `/parcels` en navegador real
+
+* Servidor local temporal en `127.0.0.1:8099`, login real con la credencial de prueba y snapshot autenticado de `/parcels` servido con los CSS/tokens reales.
+* Chrome headless (`--headless=new`) con medición programática del DOM a **320, 390, 640, 768 y 1424 px**: `scrollWidth == clientWidth`, **0 elementos fuera del viewport** en todos los anchos, 2 tarjetas de lote renderizadas, título `Mis Lotes · PreVuelo`.
+* Capturas guardadas en `%TEMP%\opencode\shots3\`: `parcels-1440.png` y `parcels-320.png`. Los archivos temporales inyectados en `static/` y el servidor se eliminaron al terminar.
+* Conclusión: la pantalla de catálogo respeta el tema "Plano de campo" y no introduce overflow; no se modificó su maquetación en este bloque.
+
+### [2026-11-29 17:11] - D.10 cerrado: PDF alineado a "Plano de campo"
+
+* **Fuentes:** se generaron TTF desde los woff2 auto-hospedados en `static/fonts/` (`archivo-400.ttf`, `archivo-600.ttf`, `ibm-plex-mono-400/500/600.ttf`) con `fontTools` + `brotli`. ReportLab registra `Archivo` para UI y `PVMono` para cifras; si falta un TTF cae a Helvetica/Courier sin romper el PDF.
+* **Rediseño de `/api/report_pdf`:**
+  * Fondo papel `#F4F1E8` en todas las páginas, marcas de registro en las cuatro esquinas, regla y paginación en el pie (`_pdf_page`).
+  * Banda de veredicto a todo el ancho con sello rotado −1,2°: `APLICAR` (verde), `PRECAUCIÓN` (ocre) o `NO APLICAR` (rojo), según `recommended.wind_status`.
+  * Encabezado tipo "bloque de título" de plano: logo reducido, título en Archivo y metadata en Plex Mono.
+  * Tablas con reglas finas, fondos alternos papel/`#FBF9F3`, cifras en mono y alineadas a derecha; sin grillas gruesas.
+  * Secciones: *Resumen de operación*, *Configuración ideal de aplicación*, *Detalle por ambiente* y *Parámetros de cálculo*, con aviso legal y crédito de guruweb.com.ar.
+  * Se reemplazó `μm` por `micrones` en el PDF porque el glifo no era confiable en el subset embebido.
+* **Verificación:** `python -m py_compile main.py database.py observability.py` → OK. Test client autenticado + PyMuPDF: PDF de 2 páginas, texto con todas las secciones, fuentes embebidas `ArchivoSemiBold` e `IBMPlexMono`, fondo medido `(244, 240, 232)`. Render: `%TEMP%\opencode\pdf\pagina1.png`.
+* **Nota:** el callback de página se pasa en `doc.build(..., onFirstPage=..., onLaterPages=...)`; pasarlo en el constructor de `SimpleDocTemplate` no surte efecto en esta versión de ReportLab.
+
 ---
 
 ## ⏭️ Próxima Acción Inmediata al Retomar
 
-1. Revisar visualmente `http://localhost:8080/` y `/login` con la credencial local (`test@prevuelo.com` / `Prevuelo2026`). El tema ya está aplicado; solo falta el visto bueno final del usuario en producción.
-2. Si hay que continuar con la reestructuración SaaS, retomar el **Paso 7**: persistencia de lotes KML por usuario en `parcels` y pantalla de catálogo/historial, reutilizando `base.html` + `app.css` para no duplicar estilos.
-3. En paralelo, **D.10**: alinear `/api/report_pdf` (`main.py`, ~629–812) a "Plano de campo"; hoy usa su propia paleta verde/beige.
-4. Despliegue en Hostinger (Paso 8) recién después de cerrar catálogo de lotes y PDF.
+1. Hacer commit de todo lo verificado (incluye los TTF nuevos y el PDF rediseñado).
+2. Despliegue en Hostinger (Paso 8): configurar `SECRET_KEY`, `OTEL_EXPORTER_OTLP_ENDPOINT` y credenciales MySQL.
+3. Opcional: conectar la app a una instancia local de Maple con `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` y confirmar los logs en el dashboard.
+4. Revisión visual final del PDF por el usuario en `http://localhost:8080` → botón "Descargar informe".
 
-> **Si se corta acá:** el tema está aplicado y verificado en las dos plantillas; `design.md` refleja el estado real. La base para pantallas nuevas ya existe (`base.html` + `app.css`). Lo único que queda de la Etapa 1.5 es el PDF (D.10) y el refinamiento con axe.
+> **Si se corta acá:** catálogo, persistencia, conectores y su verificación están cerrados; queda el PDF (D.10) y el despliegue. El tema "Plano de campo" sigue aplicado y verificado en `index.html`, `login.html` y `parcels.html`.

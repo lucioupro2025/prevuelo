@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+{% block title %}Mis Lotes · PreVuelo{% endblock %}
+
+{% block head %}
+<style>
+  /* ---- Cabecera de acción ---- */
+  .action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    padding: var(--space-4) 0 var(--space-6);
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: var(--space-6);
+  }
+  .action-bar h2 {
+    font-size: var(--text-h3);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .action-bar p {
+    margin-top: var(--space-1);
+    font-size: var(--text-meta);
+    color: var(--ink-3);
+  }
+
+  /* ---- Grid de lotes ---- */
+  .parcels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--space-4);
+  }
+
+  /* ---- Tarjeta de lote ---- */
+  .parcel-card {
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+  .parcel-card:hover { border-color: var(--rule-strong); }
+
+  .parcel-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .parcel-name {
+    font-size: var(--text-body);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .parcel-desc {
+    font-size: var(--text-meta);
+    color: var(--ink-3);
+    margin-top: var(--space-1);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .parcel-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--rule);
+    font-size: var(--text-meta);
+    color: var(--ink-3);
+  }
+
+  .parcel-ha {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .parcel-date {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  /* ---- Acciones de la tarjeta ---- */
+  .parcel-actions {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  /* ---- Estado vacío ---- */
+  .parcels-empty {
+    grid-column: 1 / -1;
+    padding: var(--space-16) var(--space-8);
+    text-align: center;
+    border: 1px dashed var(--rule-strong);
+    color: var(--ink-3);
+  }
+  .parcels-empty svg {
+    width: 48px;
+    height: 48px;
+    stroke: var(--rule-strong);
+    margin-bottom: var(--space-4);
+  }
+  .parcels-empty p { font-size: var(--text-label); margin-top: var(--space-2); }
+
+  /* ---- Modal de edición ---- */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(22, 26, 18, 0.55);
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--paper-raised);
+    border: 1px solid var(--rule-strong);
+    padding: var(--space-6);
+    width: min(480px, calc(100vw - 2rem));
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal h3 { font-size: var(--text-h3); font-weight: 700; margin-bottom: var(--space-5); }
+
+  .modal-actions {
+    display: flex;
+    gap: var(--space-3);
+    justify-content: flex-end;
+    margin-top: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule);
+  }
+
+  /* ---- Toast ---- */
+  .toast {
+    position: fixed;
+    bottom: var(--space-6);
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    background: var(--ink);
+    color: var(--paper);
+    padding: var(--space-3) var(--space-5);
+    font-size: var(--text-label);
+    font-weight: 500;
+    border: 1px solid var(--ink);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+    z-index: var(--z-toast);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.ok { background: var(--green); border-color: var(--green-deep); }
+  .toast.err { background: var(--red); border-color: var(--red); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="app">
+
+  <!-- Cabecera de documento -->
+  <header class="doc-head">
+    <div class="doc-brand">
+      <div class="doc-mark" aria-hidden="true">PV</div>
+      <div>
+        <h1>PreVuelo</h1>
+        <p>MIS LOTES</p>
+      </div>
+    </div>
+    <div class="doc-account">
+      <div class="account">
+        <span class="account-name">{{ user_name }}</span>
+        <span class="account-role">{{ user_role | capitalize }}
+          {% if subscription_status == 'trial' and days_left %}
+            · Prueba: {{ days_left }} d
+          {% elif subscription_status == 'active' %}
+            · Plan Activo
+          {% endif %}
+        </span>
+      </div>
+      <a href="/logout" class="btn btn-ghost" aria-label="Cerrar sesión">Salir</a>
+    </div>
+  </header>
+
+  <!-- Barra de acciones -->
+  <div class="action-bar">
+    <div>
+      <h2>Catálogo de Lotes</h2>
+      <p>{{ parcels | length }} lote{% if parcels | length != 1 %}s{% endif %} guardado{% if parcels | length != 1 %}s{% endif %}</p>
+    </div>
+    <div style="display:flex;gap:var(--space-3);flex-wrap:wrap;">
+      <a href="/" class="btn btn-ghost" style="text-decoration:none;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        Volver al reporte
+      </a>
+      <label class="btn btn-primary" style="cursor:pointer;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>
+        Subir nuevo KML
+        <input type="file" id="kml-upload" accept=".kml,.xml" hidden aria-label="Subir archivo KML">
+      </label>
+    </div>
+  </div>
+
+  <!-- Grilla de lotes -->
+  <div class="parcels-grid" id="parcels-grid">
+    {% if parcels %}
+      {% for p in parcels %}
+      <div class="parcel-card" data-id="{{ p.id }}">
+        <div class="parcel-card-head">
+          <div style="min-width:0;">
+            <div class="parcel-name" title="{{ p.name }}">{{ p.name }}</div>
+            {% if p.description %}
+            <div class="parcel-desc">{{ p.description }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="parcel-meta">
+          <span class="parcel-ha">{{ "%.2f"|format(p.hectares) }} ha</span>
+          <span class="parcel-date">{{ p.created_at[:10] }}</span>
+        </div>
+
+        <div class="parcel-actions">
+          <button class="btn btn-primary" onclick="openParcel({{ p.id }}, '{{ p.name | replace("'", "\\'") }}')" style="flex:1;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            Analizar
+          </button>
+          <button class="btn btn-ghost" onclick="openEditModal({{ p.id }}, '{{ p.name | replace("'", "\\'") }}', '{{ (p.description or '') | replace("'", "\\'") }}')" aria-label="Editar nombre">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn btn-ghost" onclick="confirmDelete({{ p.id }}, '{{ p.name | replace("'", "\\'") }}')" aria-label="Eliminar lote" style="color:var(--red);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="parcels-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M3 3h18v18H3z"/><path d="M9 9h6"/><path d="M9 12h6"/><path d="M9 15h4"/>
+        </svg>
+        <strong>No tenés lotes guardados aún</strong>
+        <p>Subí un archivo KML desde el reporte y guardalo en tu catálogo para acceder más rápido en el futuro.</p>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- Modal de edición -->
+<div class="modal-backdrop" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <h3 id="modal-title">Editar lote</h3>
+    <input type="hidden" id="edit-parcel-id">
+    <div class="field-group">
+      <label class="field-label" for="edit-name">Nombre del lote</label>
+      <input type="text" class="field-input" id="edit-name" required maxlength="120">
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="edit-desc">Descripción (opcional)</label>
+      <input type="text" class="field-input" id="edit-desc" maxlength="240" placeholder="Campaña, cliente, zona…">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeEditModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // ---- Toast ----
+  let toastTimer;
+  function showToast(msg, type = 'ok') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast show ' + type;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  // ---- Abrir lote en el analizador ----
+  async function openParcel(id, name) {
+    showToast('Cargando «' + name + '»…');
+    try {
+      const res = await fetch('/api/parcels/' + id);
+      const data = await res.json();
+      if (data.status !== 'ok' && data.status !== 'success') throw new Error(data.message);
+      showToast('Lote «' + name + '» cargado. Abriendo reporte…', 'ok');
+      setTimeout(() => window.location.href = '/', 900);
+    } catch (e) {
+      showToast('Error: ' + e.message, 'err');
+    }
+  }
+
+  // ---- Subida de nuevo KML ----
+  document.getElementById('kml-upload').addEventListener('change', async function () {
+    const file = this.files[0];
+    if (!file) return;
+    showToast('Subiendo «' + file.name + '»…');
+    const fd = new FormData();
+    fd.append('kml_file', file);
+    try {
+      const res = await fetch('/api/import_kml', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.status === 'error') throw new Error(data.message);
+      // Guardamos automáticamente el lote
+      const saveRes = await fetch('/api/parcels/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kml_content: await file.text() })
+      });
+      const saveData = await saveRes.json();
+      if (saveData.status !== 'ok') throw new Error(saveData.message);
+      showToast(saveData.message + ' Redirigiendo…', 'ok');
+      setTimeout(() => window.location.href = '/', 1200);
+    } catch (e) {
+      showToast('Error: ' + e.message, 'err');
+    }
+    this.value = '';
+  });
+
+  // ---- Modal edición ----
+  function openEditModal(id, name, desc) {
+    document.getElementById('edit-parcel-id').value = id;
+    document.getElementById('edit-name').value = name;
+    document.getElementById('edit-desc').value = desc;
+    document.getElementById('edit-modal').classList.add('open');
+    document.getElementById('edit-name').focus();
+  }
+
+  function closeEditModal() {
+    document.getElementById('edit-modal').classList.remove('open');
+  }
+
+  async function saveEdit() {
+    const id   = document.getElementById('edit-parcel-id').value;
+    const name = document.getElementById('edit-name').value.trim();
+    const desc = document.getElementById('edit-desc').value.trim();
+    if (!name) { showToast('El nombre no puede estar vacío.', 'err'); return; }
+    try {
+      const res = await fetch('/api/parcels/' + id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, description: desc })
+      });
+      const data = await res.json();
+      if (data.status !== 'ok') throw new Error(data.message);
+      closeEditModal();
+      showToast(data.message, 'ok');
+      setTimeout(() => window.location.reload(), 900);
+    } catch (e) {
+      showToast('Error: ' + e.message, 'err');
+    }
+  }
+
+  // ---- Eliminar lote ----
+  function confirmDelete(id, name) {
+    if (!confirm('¿Eliminar el lote «' + name + '»? Esta acción no se puede deshacer.')) return;
+    deleteParcel(id, name);
+  }
+
+  async function deleteParcel(id, name) {
+    try {
+      const res = await fetch('/api/parcels/' + id, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.status !== 'ok') throw new Error(data.message);
+      showToast('«' + name + '» eliminado.', 'ok');
+      const card = document.querySelector('.parcel-card[data-id="' + id + '"]');
+      if (card) card.remove();
+    } catch (e) {
+      showToast('Error: ' + e.message, 'err');
+    }
+  }
+
+  // Cerrar modal con Escape
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeEditModal();
+  });
+  document.getElementById('edit-modal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeEditModal();
+  });
+</script>
+{% endblock %}
