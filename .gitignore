@@ -19,6 +19,9 @@ env/
 .DS_Store
 Thumbs.db
 
+# Configuracion local con secretos (usar .env.example como plantilla)
+.env
+
 # Scripts de desarrollo / debug (no van en produccion)
 debug_*.py
 fix_*.py

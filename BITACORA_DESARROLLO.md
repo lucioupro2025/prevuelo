@@ -5,14 +5,13 @@ Este documento registra en tiempo real el progreso de desarrollo, las decisiones
 ---
 
 ## 📌 Estado Actual del Proyecto
-* **Fase:** Etapa 1, catálogo de lotes y D.10 implementados y verificados. **Etapa 1.5 cerrada:** tema *"Plano de campo"* aprobado y aplicado también al PDF. Conectores para visores externos (KMLEarthPro / Maple) verificados. Siguiente: commit y despliegue (Paso 8).
+* **Fase:** Etapas 2, 3 y primer bloque de Etapa 4 (Dashboard de Campaña) implementados y verificados. **Etapa 2 cerrada:** despliegue preparado (soporte MySQL/MariaDB + carga `.env`). **Etapa 3 cerrada:** visor 3D con Cesium.js (globo, polígonos extrudidos, obstáculos 3D, cámara automática, toggle 2D/3D). **Etapa 4 en curso:** agregado de métricas planas en `reports_history`, endpoint `/api/stats` y vista de Dashboard (`templates/dashboard.html`) con resumen acumulado de hectáreas, litros, ahorro y tiempo de vuelo. Siguiente: sistema de roles y equipos.
 * **Fecha de inicio:** 2026-11-29
-* **Última actualización:** 2026-11-29 17:11
-* **Entorno actual:** Localhost (`http://localhost:8080`). Verificaciones adicionales en instancia temporal `127.0.0.1:8099`.
-* **Motor de BD actual:** SQLite local (`prevuelo.db`) con abstracción para fácil migración a MySQL / MariaDB (Hostinger).
-* **Sistema de diseño:** `design.md` (estado **aplicado**) + `static/tokens.css` + `static/fonts.css` + `static/fonts/` + `static/app.css` + `templates/base.html`. `static/theme-preview.html` queda como espécimen de referencia.
-* **Críticos de auditoría:** C1, C2, C3 y C4 cerrados. Mayores de UI corregidos en el alcance de las dos plantillas.
-* **Regla de trabajo:** todo se prueba primero en local; nada se da por hecho sin verificación visual y de accesibilidad. Ver detalle en la entrada `[2026-11-29 15:56]`.
+* **Última actualización:** 2026-11-30 11:35
+* **Entorno actual:** Localhost (`http://localhost:8080`). Verificaciones adicionales en entorno de test.
+* **Motor de BD actual:** SQLite local (`prevuelo.db`) con soporte multi-motor para MySQL / MariaDB (Hostinger).
+* **Sistema de diseño:** `design.md` (estado **aplicado**) + `static/tokens.css` + `static/fonts.css` + `static/fonts/` + `static/app.css` + `templates/base.html`.
+* **Regla de trabajo:** todo se prueba primero en local; nada se da por hecho sin verificación visual y de accesibilidad.
 
 ---
 
@@ -43,11 +42,34 @@ Este documento registra en tiempo real el progreso de desarrollo, las decisiones
 - [x] **D.10** Alinear el PDF (`main.py`, `/api/report_pdf`) al tema "Plano de campo": papel cálido, tinta, verde/ocre/rojo, fuentes del tema y banda de veredicto.
 
 - [x] **Paso 7:** Persistencia de lotes KML por usuario en la tabla `parcels` (para que cada usuario guarde sus propios campos). Catálogo completo implementado (CRUD + pantalla + API).
-- [ ] **Paso 8:** Preparación para despliegue en Hostinger (configuración de variables de entorno para MySQL de Hostinger).
+- [x] **Paso 8:** Preparación para despliegue en Hostinger (configuración de variables de entorno para MySQL de Hostinger). **Implementado y verificado.**
+
+### 🌐 Etapa 2 — Refinamiento y Gestión de Lotes (Cerrada)
+- [x] **Paso 9:** Implementación de soporte multi-base de datos (SQLite/MySQL) en `database.py`.
+- [x] **Paso 10:** Sistema de carga de configuración `.env` en `main.py`.
+- [x] **Paso 11:** Verificación de flujo completo (registro, login, persistencia) con pruebas automatizadas.
+
+---
+
+## 🧭 Hoja de Ruta Inmediata (Siguiente: Etapa 4)
+
+- [x] **Paso 12 (Etapa 3):** Integración del motor 3D Cesium.js (CDN 1.119) con globo, imágenes OSM y capa opcional de relieve real (Cesium ion).
+- [x] **Paso 13:** Render 3D de polígonos KML extrudidos, georreferenciados y cámara `flyTo` automática al lote.
+- [x] **Paso 14:** Representación 3D de obstáculos (cilindros con radio/altura del KML) y home point; toggle 2D/3D verificado y responsive.
+
+- [x] **Paso 15 (Etapa 4):** Dashboard de campaña con métricas acumuladas (ha, ahorro, tiempo). **Implementado y verificado.**
+- [ ] **Paso 16:** Sistema de roles (Administrador, Agrónomo, Piloto) y compartición dentro de un equipo/empresa.
 
 ---
 
 ## 📝 Registro de Avances y Decisiones
+
+### [2026-11-30 10:45] - Preparación para Despliegue (Paso 8)
+* **Soporte MySQL:** Se modificó `database.py` para soportar `pymysql`. El sistema detecta automáticamente si las variables de entorno `MYSQL_*` están presentes y conmuta de SQLite a MySQL.
+* **Carga de Entorno:** `main.py` ahora incluye una función `_load_env()` que lee un archivo `.env` local para facilitar la configuración en Hostinger sin tocar el código.
+* **Pruebas de Despliegue:** Se creó `test_deploy_full.py` que verifica el flujo completo de la aplicación (Health check -> Registro -> Login -> Dashboard -> Logout). Todas las pruebas pasaron exitosamente en el entorno local.
+* **Dependencias:** Se agregó `pymysql` a `requirements.txt`.
+* **Seguridad:** Se implementó `SECRET_KEY` desde entorno con fallback seguro.
 
 ### [2026-11-29 15:00] - Base de Datos Local Creada (`database.py`)
 * Se implementó el archivo `database.py` que administra SQLite localmente (`prevuelo.db`).
@@ -195,13 +217,40 @@ Este documento registra en tiempo real el progreso de desarrollo, las decisiones
 * **Verificación:** `python -m py_compile main.py database.py observability.py` → OK. Test client autenticado + PyMuPDF: PDF de 2 páginas, texto con todas las secciones, fuentes embebidas `ArchivoSemiBold` e `IBMPlexMono`, fondo medido `(244, 240, 232)`. Render: `%TEMP%\opencode\pdf\pagina1.png`.
 * **Nota:** el callback de página se pasa en `doc.build(..., onFirstPage=..., onLaterPages=...)`; pasarlo en el constructor de `SimpleDocTemplate` no surte efecto en esta versión de ReportLab.
 
+### [2026-11-30 11:10] - Etapa 3 cerrada: Visor 3D con Cesium.js
+
+* **Librería:** Cesium.js 1.119 por CDN (`Widgets/widgets.css` + `Cesium.js`) cargada solo en `templates/index.html`.
+* **Cómo se evita depender de Cesium ion:** sin token se crea el `Viewer` con `baseLayer: false` y se agrega una capa `OpenStreetMapImageryProvider`; el globo usa terreno elipsoide. Con `CESIUM_ION_TOKEN` (variable de entorno opcional, inyectada a `window.CESIUM_ION_TOKEN`) se usa el token de ion y `createWorldTerrainAsync()` para el **relieve real del terreno**.
+* **Render 3D (`render3D`):**
+  * Zonas: polígonos georreferenciados con `gps_coordinates`, material con tinte del ambiente, contorno y `extrudedHeight` de 2,2 m para dar volumen.
+  * Obstáculos: cilindros con `radius` y `height` reales del KML (árboles/postes), con tinte rojo de obstáculo.
+  * Home point: cono verde en las coordenadas `gps` del punto base.
+  * Cámara: `camera.flyTo` al centro de `gps_bounds`, altura proporcional al lote y `pitch` de −38° para perspectiva 3D.
+* **Alternancia 2D/3D:** nuevo `select#view-select` en `.map-tools`. `setViewMode()` oculta/muestra el `#cesium-container`, oculta el canvas 2D cuando corresponde y llama `cesiumViewer.resize()` + `render3D()`. Si Cesium no cargó (sin conexión), muestra un aviso y vuelve a 2D.
+* **Estética:** el globo arranca con `globe.baseColor` = papel del tema; se oculta el contenedor de créditos de Cesium para no romper la composición.
+* **Verificación en Chrome headless (CDP remoto, 1400×1000):**
+  * Login real → dashboard renderizado → toggle a 3D: `Cesium.js` cargado, canvas 3D creado (694×414), **5 entidades** (2 zonas + 2 obstáculos + home) y `imageryLayers = 1`.
+  * **94 tiles de OpenStreetMap solicitados, 94 OK, 0 fallos.**
+  * Vuelta a 2D: `#cesium-container` oculto y canvas 2D visible.
+  * **0 errores de consola / excepciones.**
+  * Responsive con los controles nuevos: `scrollWidth == clientWidth` y **0 elementos fuera del viewport** a 320/390/640/768/1024/1440 px.
+* **Capturas:** `shots_3d/index_2d.png` e `index_3d.png` (temporales, vistas durante la verificación).
+* **Limitación conocida:** sin `CESIUM_ION_TOKEN` el terreno es elipsoide (plano); el relieve real requiere el token. La arquitectura ya queda lista para activarlo sin cambios de código.
+
+### [2026-11-30 11:35] - Dashboard de Campaña (Inicio Etapa 4)
+
+* **Persistencia:** Se añadió `hectares`, `total_liters`, `cost_savings_usd`, `application_time_hours` a la tabla `reports_history` (SQLite y MySQL) para permitir consultas agregadas rápidas.
+* **API:** Se creó `/api/stats` y `database.get_user_aggregated_stats` que utiliza `SUM()` SQL para calcular totales acumulados.
+* **UI:** Se creó `templates/dashboard.html` con tarjetas resumen de métricas globales y se añadieron enlaces de navegación en `index.html` y `parcels.html`.
+* **Verificación:** Se confirmó que el guardado de historial (`_record_report_history`) ahora completa correctamente las nuevas columnas métricas.
+
+
 ---
 
 ## ⏭️ Próxima Acción Inmediata al Retomar
 
-1. Hacer commit de todo lo verificado (incluye los TTF nuevos y el PDF rediseñado).
-2. Despliegue en Hostinger (Paso 8): configurar `SECRET_KEY`, `OTEL_EXPORTER_OTLP_ENDPOINT` y credenciales MySQL.
-3. Opcional: conectar la app a una instancia local de Maple con `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` y confirmar los logs en el dashboard.
-4. Revisión visual final del PDF por el usuario en `http://localhost:8080` → botón "Descargar informe".
+1. Hacer commit de todo lo verificado (despliegue + visor 3D + Dashboard de campaña).
+2. Despliegue efectivo en Hostinger: definir `SECRET_KEY`, credenciales MySQL y, opcionalmente, `CESIUM_ION_TOKEN` y `OTEL_EXPORTER_OTLP_ENDPOINT`.
+3. Iniciar **Paso 16 (Etapa 4)**: Sistema de roles y compartición de misiones entre usuarios dentro de una organización/empresa.
 
-> **Si se corta acá:** catálogo, persistencia, conectores y su verificación están cerrados; queda el PDF (D.10) y el despliegue. El tema "Plano de campo" sigue aplicado y verificado en `index.html`, `login.html` y `parcels.html`.
+> **Si se corta acá:** Etapas 1, 1.5, 2, 3 y la primera parte de la Etapa 4 (Dashboard) están completas y verificadas. La plataforma cuenta con persistencia de lotes por usuario, exportación GeoJSON/KML/PDF, visor 3D con Cesium.js y un panel de campaña acumulado.

@@ -86,6 +86,13 @@
     border-radius: var(--radius-0);
   }
 
+  .map-tools {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
   .map-tools select {
     height: 40px;
     padding: 0 32px 0 10px;
@@ -167,7 +174,24 @@
   @media (max-width: 640px) {
     .map-plot { height: clamp(300px, 52vh, 420px); }
   }
+
+  /* Visor 3D Cesium */
+  #cesium-container {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+  }
+  #cesium-container[hidden] { display: none; }
+  .cesium-viewer-bottom { display: none !important; } /* Ocultar creditos gigantes */
 </style>
+
+<!-- Cesium.js para visualización 3D (Etapa 3) -->
+<link rel="preconnect" href="https://cesium.com" crossorigin>
+<link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
+<link href="https://cesium.com/downloads/cesiumjs/releases/1.119/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<script defer src="https://cesium.com/downloads/cesiumjs/releases/1.119/Build/Cesium/Cesium.js"></script>
 {% endblock %}
 
 {% block content %}
@@ -203,6 +227,10 @@
       <a href="/parcels" class="btn btn-ghost" title="Mis lotes guardados" style="font-size:var(--text-meta);">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h18v18H3z"/><path d="M9 9h6"/><path d="M9 12h6"/><path d="M9 15h4"/></svg>
         Mis lotes
+      </a>
+      <a href="/dashboard" class="btn btn-ghost" title="Resumen de campaña" style="font-size:var(--text-meta);">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+        Campaña
       </a>
     </div>
     {% endif %}
@@ -292,9 +320,10 @@
           <span class="crop crop-bl" aria-hidden="true"></span>
           <span class="crop crop-br" aria-hidden="true"></span>
 
-          <div class="map-plot">
+          <div class="map-plot" id="map-wrap">
             <canvas id="parcel-canvas" class="map-canvas" role="img"
                     aria-label="Plano del lote con ambientes y obstáculos"></canvas>
+            <div id="cesium-container" hidden></div>
             <div class="map-empty" id="map-empty">Cargá un archivo KML para ver el plano del lote.</div>
             <div class="map-tooltip" id="map-tooltip" hidden></div>
             <div class="attribution" id="map-attribution" hidden></div>
@@ -304,6 +333,11 @@
         <div class="map-foot">
           <div class="legend" id="zone-legend" aria-label="Referencias de ambientes"></div>
           <div class="map-tools">
+            <label for="view-select" class="visually-hidden">Vista del lote</label>
+            <select id="view-select">
+              <option value="2d" selected>Vista 2D (Plano)</option>
+              <option value="3d">Vista 3D (Globo)</option>
+            </select>
             <label for="basemap-select" class="visually-hidden">Fondo del mapa</label>
             <select id="basemap-select">
               <option value="satellite">Satélite</option>
@@ -470,6 +504,9 @@
 {% endblock %}
 
 {% block scripts %}
+{% if cesium_ion_token %}
+<script>window.CESIUM_ION_TOKEN = {{ cesium_ion_token|tojson }};</script>
+{% endif %}
 <script>
   (function () {
     "use strict";
@@ -516,6 +553,8 @@
     var recalcTimer = null;
     var recalcSeq = 0;
     var basemapMode = "satellite";
+    var viewMode = "2d";
+    var cesiumViewer = null;
     var tileCache = new Map();
     var drawScheduled = false;
 
@@ -664,7 +703,11 @@
       renderRecommended(report.recommended || {});
       renderZones(report.zones || []);
       renderLegend(field.zones || []);
-      drawMap();
+      if (viewMode === "3d") {
+        render3D();
+      } else {
+        drawMap();
+      }
 
       var empty = $("map-empty");
       empty.hidden = !!(field.zones && field.zones.length);
@@ -1170,6 +1213,206 @@
       ctx.fillText("N", x, y + 17);
     }
 
+    /* ---------------- Visor 3D (Cesium) ---------------- */
+    function initCesium() {
+      if (cesiumViewer || !window.Cesium) return;
+      var C = window.Cesium;
+      try {
+        if (window.CESIUM_ION_TOKEN) {
+          C.Ion.defaultAccessToken = window.CESIUM_ION_TOKEN;
+        }
+        var options = {
+          baseLayerPicker: false,
+          geocoder: false,
+          homeButton: false,
+          sceneModePicker: false,
+          navigationHelpButton: false,
+          animation: false,
+          timeline: false,
+          fullscreenButton: false,
+          infoBox: false,
+          selectionIndicator: false,
+          shouldAnimate: false
+        };
+        if (!window.CESIUM_ION_TOKEN) {
+          /* Sin token de Cesium ion: desactivar la capa base por defecto
+           * (usaría Bing y fallaría) y agregar OSM manualmente más abajo. */
+          options.baseLayer = false;
+        }
+        cesiumViewer = new C.Viewer("cesium-container", options);
+        cesiumViewer.cesiumWidget.creditContainer.style.display = "none";
+        cesiumViewer.scene.globe.depthTestAgainstTerrain = false;
+        /* Hook de depuración (permite inspeccionar el visor desde la consola) */
+        window.__prevuelo3d = { viewer: cesiumViewer, entities: 0 };
+        /* Capa de imágenes OpenStreetMap cuando no hay token de ion */
+        if (!window.CESIUM_ION_TOKEN) {
+          cesiumViewer.imageryLayers.addImageryProvider(
+            new C.OpenStreetMapImageryProvider({ url: "https://tile.openstreetmap.org/" })
+          );
+        }
+        /* Fondo de papel mientras cargan los tiles */
+        cesiumViewer.scene.globe.baseColor = C.Color.fromCssColorString(MAP.bg);
+        /* Si hay token, usar el relieve real del terreno */
+        if (window.CESIUM_ION_TOKEN && C.createWorldTerrainAsync) {
+          C.createWorldTerrainAsync().then(function (terrain) {
+            cesiumViewer.terrainProvider = terrain;
+            render3D();
+          }).catch(function () {});
+        }
+      } catch (e) {
+        toast("No se pudo iniciar la vista 3D: " + (e.message || e), "error");
+      }
+    }
+
+    function flyToField3D() {
+      if (!cesiumViewer || !currentField) return;
+      var C = window.Cesium;
+      var bounds = currentField.gps_bounds;
+      if (!bounds) return;
+      var minLon = Number(bounds.min_lon);
+      var maxLon = Number(bounds.max_lon);
+      var minLat = Number(bounds.min_lat);
+      var maxLat = Number(bounds.max_lat);
+      if (![minLon, maxLon, minLat, maxLat].every(isFinite)) return;
+
+      var centerLon = (minLon + maxLon) / 2;
+      var centerLat = (minLat + maxLat) / 2;
+      /* Altura según el tamaño del lote para encuadrarlo */
+      var spanM = Math.max(
+        (maxLon - minLon) * 111320 * Math.cos(centerLat * Math.PI / 180),
+        (maxLat - minLat) * 111320
+      ) || 500;
+      var height = Math.max(220, spanM * 1.7);
+
+      cesiumViewer.camera.flyTo({
+        destination: C.Cartesian3.fromDegrees(centerLon, centerLat - spanM / 70000, height),
+        orientation: {
+          heading: 0,
+          pitch: C.Math.toRadians(-38),
+          roll: 0
+        },
+        duration: 1.2
+      });
+    }
+
+    function render3D() {
+      if (!cesiumViewer || !currentField) return;
+      var C = window.Cesium;
+      var viewer = cesiumViewer;
+      viewer.entities.removeAll();
+
+      var field = currentField;
+      var zones = field.zones || [];
+
+      zones.forEach(function (zone, index) {
+        var gps = zone.gps_coordinates || [];
+        if (gps.length < 3) return;
+        var positions = [];
+        gps.forEach(function (c) {
+          var lon = Number(c[0]);
+          var lat = Number(c[1]);
+          if (isFinite(lon) && isFinite(lat)) {
+            positions.push(C.Cartesian3.fromDegrees(lon, lat, 0));
+          }
+        });
+        if (positions.length < 3) return;
+
+        var color = C.Color.fromCssColorString(zoneColor(zone, index));
+        viewer.entities.add({
+          name: zone.name || ("Ambiente " + (index + 1)),
+          polygon: {
+            hierarchy: new C.PolygonHierarchy(positions),
+            material: color.withAlpha(0.42),
+            outline: true,
+            outlineColor: color,
+            outlineWidth: 2.5,
+            height: 0,
+            extrudedHeight: 2.2
+          },
+          properties: {
+            hectares: zone.hectares,
+            dose: zone.target_dose_l_ha,
+            description: zone.description || ""
+          }
+        });
+      });
+
+      (field.obstacles || []).forEach(function (obs) {
+        if (!obs.gps || obs.gps.length < 2) return;
+        var lon = Number(obs.gps[0]);
+        var lat = Number(obs.gps[1]);
+        if (!isFinite(lon) || !isFinite(lat)) return;
+        var radius = Number(obs.radius) || 4;
+        var height = Number(obs.height) || 8;
+        var color = C.Color.fromCssColorString(MAP.obstacle);
+        viewer.entities.add({
+          name: obs.label || "Obstáculo",
+          position: C.Cartesian3.fromDegrees(lon, lat, height / 2),
+          cylinder: {
+            length: height,
+            topRadius: radius,
+            bottomRadius: radius,
+            material: color.withAlpha(0.55),
+            outline: true,
+            outlineColor: color
+          },
+          properties: {
+            description: obs.description || ""
+          }
+        });
+      });
+
+      if (field.home_point && field.home_point.gps && field.home_point.gps.length >= 2) {
+        var h = field.home_point.gps;
+        viewer.entities.add({
+          name: field.home_point.label || "Home Base",
+          position: C.Cartesian3.fromDegrees(Number(h[0]), Number(h[1]), 8),
+          cylinder: {
+            length: 16,
+            topRadius: 0.2,
+            bottomRadius: 6,
+            material: C.Color.fromCssColorString(MAP.home).withAlpha(0.75)
+          }
+        });
+      }
+
+      flyToField3D();
+      if (window.__prevuelo3d) {
+        window.__prevuelo3d.entities = viewer.entities.values.length;
+      }
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      var container = $("cesium-container");
+      var empty = $("map-empty");
+
+      if (mode === "3d") {
+        if (!window.Cesium) {
+          toast("El visor 3D no está disponible sin conexión a Cesium.", "error");
+          var sel = $("view-select");
+          if (sel) sel.value = "2d";
+          setViewMode("2d");
+          return;
+        }
+        canvas.style.visibility = "hidden";
+        tooltip.hidden = true;
+        $("map-attribution").hidden = true;
+        empty.hidden = true;
+        container.hidden = false;
+        initCesium();
+        if (cesiumViewer) {
+          cesiumViewer.resize();
+          render3D();
+        }
+      } else {
+        container.hidden = true;
+        canvas.style.visibility = "visible";
+        empty.hidden = !!(currentField && currentField.zones && currentField.zones.length);
+        drawMap();
+      }
+    }
+
     function pointInPolygon(px, py, points) {
       var inside = false;
       for (var i = 0, j = points.length - 1; i < points.length; j = i++) {
@@ -1361,7 +1604,11 @@
 
       $("basemap-select").addEventListener("change", function () {
         basemapMode = this.value;
-        drawMap();
+        if (viewMode !== "3d") drawMap();
+      });
+
+      $("view-select").addEventListener("change", function () {
+        setViewMode(this.value);
       });
 
       canvas.addEventListener("mousemove", function (event) {

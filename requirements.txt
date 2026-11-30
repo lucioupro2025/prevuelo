@@ -14,3 +14,6 @@ shapely>=2.0.0
 # Generacion de PDF
 reportlab>=4.0.0
 pillow>=10.0.0
+
+# Driver MySQL para Hostinger
+pymysql>=1.1.0

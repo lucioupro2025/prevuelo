@@ -7,7 +7,11 @@ agrega dependencias: emite un registro JSON estructurado a stdout y, si está
 configurado `OTEL_EXPORTER_OTLP_ENDPOINT`, envía el mismo evento como log OTLP
 usando solo la biblioteca estándar.
 
+La configuración se lee en cada emisión (no al importar), para que funcione
+aunque las variables se carguen desde un archivo `.env` después del import.
+
 Variables de entorno:
+  OTEL_SERVICE_NAME             nombre del servicio (por defecto "prevuelo")
   OTEL_EXPORTER_OTLP_ENDPOINT   p. ej. http://localhost:4318
   OTEL_EXPORTER_OTLP_HEADERS    p. ej. Authorization=Bearer TU_CLAVE
   PREVUELO_OTLP_TIMEOUT         segundos (por defecto 0.5)
@@ -20,10 +24,17 @@ import urllib.request
 import uuid
 from datetime import datetime, timezone
 
-_SERVICE_NAME = os.environ.get("OTEL_SERVICE_NAME", "prevuelo")
-_ENDPOINT = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT", "").strip().rstrip("/")
-_HEADERS_RAW = os.environ.get("OTEL_EXPORTER_OTLP_HEADERS", "").strip()
-_TIMEOUT = float(os.environ.get("PREVUELO_OTLP_TIMEOUT", "0.5") or 0.5)
+
+def _config():
+    """Lee la configuración de entorno en el momento de emitir."""
+    service = os.environ.get("OTEL_SERVICE_NAME", "prevuelo")
+    endpoint = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT", "").strip().rstrip("/")
+    headers_raw = os.environ.get("OTEL_EXPORTER_OTLP_HEADERS", "").strip()
+    try:
+        timeout = float(os.environ.get("PREVUELO_OTLP_TIMEOUT", "0.5") or 0.5)
+    except ValueError:
+        timeout = 0.5
+    return service, endpoint, headers_raw, timeout
 
 
 def _clean(value):
@@ -33,9 +44,9 @@ def _clean(value):
     return str(value)
 
 
-def _parse_headers():
+def _parse_headers(headers_raw):
     headers = {"Content-Type": "application/json"}
-    for chunk in _HEADERS_RAW.split(","):
+    for chunk in headers_raw.split(","):
         chunk = chunk.strip()
         if not chunk:
             continue
@@ -53,10 +64,12 @@ def _parse_headers():
 
 def emit(event, **attributes):
     """Registra un evento estructurado y lo envía a OTLP si está configurado."""
+    service, endpoint, headers_raw, timeout = _config()
+
     record = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "level": "info",
-        "service": _SERVICE_NAME,
+        "service": service,
         "event": event,
         "trace_id": uuid.uuid4().hex,
         "unix_nano": int(time.time_ns()),
@@ -64,7 +77,7 @@ def emit(event, **attributes):
     }
     print(json.dumps(record, ensure_ascii=False), flush=True)
 
-    if not _ENDPOINT:
+    if not endpoint:
         return
 
     try:
@@ -73,7 +86,7 @@ def emit(event, **attributes):
                 {
                     "resource": {
                         "attributes": [
-                            {"key": "service.name", "value": {"stringValue": _SERVICE_NAME}}
+                            {"key": "service.name", "value": {"stringValue": service}}
                         ]
                     },
                     "scopeLogs": [
@@ -102,12 +115,12 @@ def emit(event, **attributes):
             ]
         }
         req = urllib.request.Request(
-            f"{_ENDPOINT}/v1/logs",
+            f"{endpoint}/v1/logs",
             data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
-            headers=_parse_headers(),
+            headers=_parse_headers(headers_raw),
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=_TIMEOUT):
+        with urllib.request.urlopen(req, timeout=timeout):
             pass
     except Exception as exc:  # observabilidad nunca debe romper la respuesta HTTP
         print(
@@ -115,7 +128,7 @@ def emit(event, **attributes):
                 {
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                     "level": "warning",
-                    "service": _SERVICE_NAME,
+                    "service": service,
                     "event": "otel.export_failed",
                     "error": str(exc),
                 },

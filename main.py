@@ -34,10 +34,28 @@ import database
 import observability
 from core.kml_parser import parse_kml
 
-# Inicializar base de datos
-database.init_db()
-
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Cargar configuración de entorno (antes de inicializar BD)
+def _load_env():
+    """Lee .env y establece variables globales usadas por database.py."""
+    env_path = os.path.join(BASE_DIR, ".env")
+    if os.path.isfile(env_path):
+        with open(env_path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                if "=" in line:
+                    key, val = line.split("=", 1)
+                    key = key.strip()
+                    val = val.strip().strip('"').strip("'")
+                    os.environ.setdefault(key, val)
+        print("Configuración .env cargada.")
+
+_load_env()
+# Inicializar base de datos (usará MySQL si viene configurado, SQLite en otro caso)
+database.init_db()
 
 # Fuentes del tema "Plano de campo" para ReportLab (los TTF se generan desde
 # los woff2 auto-hospedados; si falta alguno se cae a Helvetica/Courier).
@@ -478,6 +496,10 @@ def _record_report_history(state):
             user_id,
             json.dumps(state["parameters"], ensure_ascii=False, sort_keys=True, default=str),
             json.dumps(state["predictive_report"], ensure_ascii=False, sort_keys=True, default=str),
+            hectares=float(state["predictive_report"].get("hectares", 0.0)),
+            total_liters=float(state["predictive_report"].get("total_liters", 0.0)),
+            cost_savings_usd=float(state["predictive_report"].get("cost_savings_usd", 0.0)),
+            application_time_hours=float(state["predictive_report"].get("application_time_hours", 0.0)),
         )
     except Exception as exc:
         print(f"Aviso: no se pudo guardar el historial del reporte: {exc}")
@@ -701,6 +723,7 @@ def index():
         user_role=user["role"],
         subscription_status=user["subscription_status"],
         days_left=days_left,
+        cesium_ion_token=os.environ.get("CESIUM_ION_TOKEN", ""),
     )
 
 
@@ -721,8 +744,34 @@ def _require_user():
     return dict(user), None
 
 
-@app.route("/parcels")
-def parcels_view():
+@app.route("/dashboard")
+def dashboard_view():
+    """Vista general de métricas acumuladas de campaña."""
+    user, err = _require_user()
+    if err:
+        return redirect("/login")
+    
+    stats = database.get_user_aggregated_stats(user["id"])
+    return render_template(
+        "dashboard.html",
+        user_name=user["full_name"],
+        user_email=user["email"],
+        user_role=user["role"],
+        subscription_status=user["subscription_status"],
+        days_left=session.get("days_left"),
+        stats=stats
+    )
+
+
+@app.route("/api/stats")
+def api_stats():
+    """Endpoint JSON con las estadísticas del usuario."""
+    user, err = _require_user()
+    if err:
+        return err
+    stats = database.get_user_aggregated_stats(user["id"])
+    return jsonify({"status": "ok", "stats": stats})
+
     """Catálogo de lotes del usuario."""
     user_id = session.get("user_id")
     if not user_id:

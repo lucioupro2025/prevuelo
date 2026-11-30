@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard de Campaña · PreVuelo{% endblock %}
+{% block body_class %}dashboard-body{% endblock %}
+
+{% block head %}
+<style>
+  .dash-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .dash-card {
+    background: var(--paper-raised);
+    border: 1px solid var(--rule-strong);
+    padding: 16px;
+    border-radius: 0;
+  }
+
+  .dash-card dt {
+    font-size: var(--text-label);
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+
+  .dash-card dd {
+    font-family: var(--font-mono);
+    font-size: var(--text-display);
+    color: var(--ink);
+    margin: 0;
+    line-height: 1;
+    font-weight: 600;
+  }
+
+  .dash-card dd small {
+    font-size: var(--text-micro);
+    color: var(--ink-3);
+    margin-left: 4px;
+  }
+
+  .dash-card.highlight {
+    border-color: var(--green);
+    background: var(--green-wash);
+  }
+
+  .dash-card.highlight dd {
+    color: var(--green-deep);
+  }
+
+  .recent-history {
+    margin-top: 32px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="app">
+
+  <!-- ================= Cabecera ================= -->
+  <header class="doc-head">
+    <div class="doc-brand">
+      <a href="/" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:12px;">
+        <span class="doc-mark" aria-hidden="true">PV</span>
+        <div>
+          <h1>PreVuelo</h1>
+          <p>Dashboard de Campaña</p>
+        </div>
+      </a>
+    </div>
+
+    {% if user_name %}
+    <div class="doc-account">
+      <div class="account">
+        <span class="account-name">{{ user_name }}</span>
+        <span class="account-meta">
+          <span class="account-role">{{ user_role }}</span>
+          {% if subscription_status == 'trial' and days_left is not none %}
+          <span class="status" data-state="{{ 'caution' if days_left <= 3 else 'ok' }}">
+            Prueba · {{ days_left }} d
+          </span>
+          {% elif subscription_status == 'active' %}
+          <span class="status" data-state="ok">Plan activo</span>
+          {% endif %}
+        </span>
+      </div>
+      <a href="/logout" class="link-quiet" title="Cerrar sesión">Salir</a>
+      <a href="/" class="btn btn-ghost" style="font-size:var(--text-meta);">
+        ← Volver al mapa
+      </a>
+    </div>
+    {% endif %}
+  </header>
+
+  <!-- ================= Contenido Principal ================= -->
+  <main class="workbench" style="flex-direction:column; gap:24px;">
+
+    <section class="block">
+      <div class="block-head">
+        <h2>Resumen Acumulado de Operaciones</h2>
+        <span class="meta">Métricas globales de la cuenta</span>
+      </div>
+
+      <div class="dash-grid">
+        <dl class="dash-card">
+          <dt>Hectáreas Totales</dt>
+          <dd>{{ "%.2f"|format(stats.total_hectares) }}<small>HA</small></dd>
+        </dl>
+        <dl class="dash-card">
+          <dt>Caldo Aplicado</dt>
+          <dd>{{ "%.1f"|format(stats.total_liters) }}<small>L</small></dd>
+        </dl>
+        <dl class="dash-card highlight">
+          <dt>Ahorro Estimado</dt>
+          <dd>{{ "%.2f"|format(stats.total_savings_usd) }}<small>USD</small></dd>
+        </dl>
+        <dl class="dash-card">
+          <dt>Tiempo de Vuelo</dt>
+          <dd>{{ "%.1f"|format(stats.total_hours) }}<small>HS</small></dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="block recent-history">
+      <div class="block-head">
+        <h2>Catálogo de Lotes Guardados</h2>
+        <a href="/parcels" class="link-quiet" style="font-size:var(--text-label);">Ver catálogo completo →</a>
+      </div>
+      <p class="hint">Podés volver a cargar cualquier lote de la lista directamente desde el menú principal.</p>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <div>
+      <span>PreVuelo · métricas de campaña</span>
+    </div>
+    <div>
+      <a href="https://guruweb.com.ar" target="_blank" rel="noopener">guruweb.com.ar</a>
+    </div>
+  </footer>
+
+</div>
+{% endblock %}
