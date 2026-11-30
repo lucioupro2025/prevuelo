@@ -1252,6 +1252,28 @@
         }
         /* Fondo de papel mientras cargan los tiles */
         cesiumViewer.scene.globe.baseColor = C.Color.fromCssColorString(MAP.bg);
+        /* Tooltip 3D en tiempo real: sigue el terreno al mover/girar la cámara */
+        var handler3d = new C.ScreenSpaceEventHandler(cesiumViewer.scene.canvas);
+        handler3d.setInputAction(function (movement) {
+          if (viewMode !== "3d" || !currentField) return;
+          var picked = cesiumViewer.scene.pick(movement.endPosition);
+          var zone = null;
+          if (picked && picked.id && picked.id.properties) {
+            var props = picked.id.properties;
+            var name = props.zoneName ? props.zoneName.getValue() : null;
+            var matched = (currentField.zones || []).filter(function (z) {
+              return z.name === name;
+            })[0];
+            if (matched) zone = matched;
+          }
+          if (zone) {
+            showTooltip3D(zone, movement.endPosition);
+            cesiumViewer.scene.canvas.style.cursor = "crosshair";
+          } else {
+            tooltip.hidden = true;
+            cesiumViewer.scene.canvas.style.cursor = "default";
+          }
+        }, C.ScreenSpaceEventType.MOUSE_MOVE);
         /* Si hay token, usar el relieve real del terreno */
         if (window.CESIUM_ION_TOKEN && C.createWorldTerrainAsync) {
           C.createWorldTerrainAsync().then(function (terrain) {
@@ -1284,6 +1306,8 @@
       ) || 500;
       var height = Math.max(220, spanM * 1.7);
 
+      /* Volar sobre el terreno real: usar endTransform/heightReference relativo
+       * para que la cámara no quede a nivel del mar cuando hay relieve. */
       cesiumViewer.camera.flyTo({
         destination: C.Cartesian3.fromDegrees(centerLon, centerLat - spanM / 70000, height),
         orientation: {
@@ -1293,6 +1317,19 @@
         },
         duration: 1.2
       });
+      /* Ajustar la cámara a la elevación del terreno en el centro del lote */
+      if (window.CESIUM_ION_TOKEN && C.sampleTerrainMostDetailed) {
+        C.sampleTerrainMostDetailed(cesiumViewer.terrainProvider, [
+          C.Cartographic.fromDegrees(centerLon, centerLat)
+        ]).then(function (updated) {
+          var ground = updated[0] && updated[0].height;
+          if (isFinite(ground) && cesiumViewer.camera.positionCartographic.height < ground) {
+            cesiumViewer.camera.setView({
+              destination: C.Cartesian3.fromDegrees(centerLon, centerLat - spanM / 70000, ground + height)
+            });
+          }
+        }).catch(function () {});
+      }
     }
 
     function render3D() {
@@ -1326,10 +1363,11 @@
             outline: true,
             outlineColor: color,
             outlineWidth: 2.5,
-            height: 0,
-            extrudedHeight: 2.2
+            heightReference: C.HeightReference.CLAMP_TO_GROUND,
+            classificationType: C.ClassificationType.TERRAIN
           },
           properties: {
+            zoneName: zone.name || ("Ambiente " + (index + 1)),
             hectares: zone.hectares,
             dose: zone.target_dose_l_ha,
             description: zone.description || ""
@@ -1345,16 +1383,21 @@
         var radius = Number(obs.radius) || 4;
         var height = Number(obs.height) || 8;
         var color = C.Color.fromCssColorString(MAP.obstacle);
+        /* Posición relativa al terreno: la base del cilindro se apoya en el suelo */
+        var basePos = C.Cartesian3.fromDegrees(lon, lat, 0);
         viewer.entities.add({
           name: obs.label || "Obstáculo",
-          position: C.Cartesian3.fromDegrees(lon, lat, height / 2),
+          position: basePos,
           cylinder: {
             length: height,
             topRadius: radius,
             bottomRadius: radius,
             material: color.withAlpha(0.55),
             outline: true,
-            outlineColor: color
+            outlineColor: color,
+            heightReference: C.HeightReference.RELATIVE_TO_GROUND,
+            /* number of vertical segments */
+            slices: 12
           },
           properties: {
             description: obs.description || ""
@@ -1371,7 +1414,8 @@
             length: 16,
             topRadius: 0.2,
             bottomRadius: 6,
-            material: C.Color.fromCssColorString(MAP.home).withAlpha(0.75)
+            material: C.Color.fromCssColorString(MAP.home).withAlpha(0.75),
+            heightReference: C.HeightReference.RELATIVE_TO_GROUND
           }
         });
       }
@@ -1395,7 +1439,7 @@
           setViewMode("2d");
           return;
         }
-        canvas.style.visibility = "hidden";
+        canvas.style.display = "none";
         tooltip.hidden = true;
         $("map-attribution").hidden = true;
         empty.hidden = true;
@@ -1407,6 +1451,7 @@
         }
       } else {
         container.hidden = true;
+        canvas.style.display = "block";
         canvas.style.visibility = "visible";
         empty.hidden = !!(currentField && currentField.zones && currentField.zones.length);
         drawMap();
@@ -1437,6 +1482,24 @@
 
       var left = clientX - rect.left + 14;
       var top = clientY - rect.top + 14;
+      var maxLeft = rect.width - tooltip.offsetWidth - 10;
+      var maxTop = rect.height - tooltip.offsetHeight - 10;
+      tooltip.style.left = Math.max(8, Math.min(left, maxLeft)) + "px";
+      tooltip.style.top = Math.max(8, Math.min(top, maxTop)) + "px";
+      tooltip.hidden = false;
+    }
+
+    /* Tooltip 3D: usa la posición del mouse en pantalla (se actualiza en tiempo real) */
+    function showTooltip3D(zone, screenPos) {
+      var rect = mapWrap.getBoundingClientRect();
+      tooltip.innerHTML =
+        "<strong>" + escapeHtml(zone.name) + "</strong>" +
+        "<span>" + nf.format(zone.hectares || 0) + " ha · " +
+        nf.format(zone.target_dose_l_ha || 0) + " L/ha</span><br>" +
+        "<span>Caldo: " + nf.format((zone.hectares || 0) * (zone.target_dose_l_ha || 0)) + " L</span>";
+
+      var left = screenPos.x + 14;
+      var top = screenPos.y + 14;
       var maxLeft = rect.width - tooltip.offsetWidth - 10;
       var maxTop = rect.height - tooltip.offsetHeight - 10;
       tooltip.style.left = Math.max(8, Math.min(left, maxLeft)) + "px";

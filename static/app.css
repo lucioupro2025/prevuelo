@@ -973,3 +973,31 @@ input[type="range"]:focus-visible { outline: 2px solid var(--ink); outline-offse
   .app { max-width: none; padding: 0; }
   .block { break-inside: avoid; }
 }
+
+/* ---------- Botón de WhatsApp flotante ---------- */
+.wa-float {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  background: var(--paper-raised);
+  border: 1px solid var(--green);
+  border-radius: 0;
+  color: var(--green-deep);
+  box-shadow: 0 4px 12px rgba(22, 26, 18, 0.08);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.wa-float:hover {
+  background: var(--green-wash);
+}
+.wa-float svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}

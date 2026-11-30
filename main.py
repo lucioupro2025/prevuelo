@@ -615,11 +615,18 @@ def recompute_report(state):
 # ----------------------------------------------------------------------
 # Rutas de Autenticación
 # ----------------------------------------------------------------------
+def _home_for(user_id):
+    """Devuelve la ruta inicial según el perfil: /admin para el dueño, / para pilotos."""
+    if user_id and database.is_admin(user_id):
+        return "/admin"
+    return "/"
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     """Pantalla y lógica de inicio de sesión con control de prueba/suscripción."""
     if session.get("user_id"):
-        return redirect("/")
+        return redirect(_home_for(session.get("user_id")))
 
     if request.method == "POST":
         email = request.form.get("email", "").strip()
@@ -634,7 +641,7 @@ def login():
             session["user_role"] = user["role"]
             session["subscription_status"] = user.get("subscription_status")
             session["days_left"] = user.get("days_left")
-            return redirect("/")
+            return redirect(_home_for(user["id"]))
         else:
             return render_template(
                 "login.html",
@@ -649,15 +656,16 @@ def login():
 def register():
     """Pantalla y lógica de registro de nuevos usuarios con 15 días de prueba."""
     if session.get("user_id"):
-        return redirect("/")
+        return redirect(_home_for(session.get("user_id")))
 
     if request.method == "POST":
         full_name = request.form.get("full_name", "").strip()
         email = request.form.get("email", "").strip()
+        phone = request.form.get("phone", "").strip()
         password = request.form.get("password", "")
-        role = request.form.get("role", "agronomo")
+        role = request.form.get("role", "").strip()
 
-        user_id, error = database.create_user(email, password, full_name, role)
+        user_id, error = database.create_user(email, password, full_name, phone, role)
         if error:
             return render_template(
                 "login.html",
@@ -665,6 +673,7 @@ def register():
                 error=error,
                 full_name=full_name,
                 email=email,
+                phone=phone,
                 role=role,
             )
 
@@ -700,11 +709,17 @@ def logout():
 # ----------------------------------------------------------------------
 # Rutas Principales
 # ----------------------------------------------------------------------
+@app.route("/landing")
+def landing():
+    """Página de aterrizaje pública."""
+    return render_template("landing.html")
+
+
 @app.route("/")
 def index():
     user_id = session.get("user_id")
     if not user_id:
-        return redirect("/login")
+        return redirect("/landing")
 
     user = database.get_user_by_id(user_id)
     if not user:
@@ -713,8 +728,7 @@ def index():
 
     is_allowed, days_left, msg = database.check_user_access(user)
     if not is_allowed:
-        session.clear()
-        return render_template("login.html", error=msg)
+        return render_template("plans.html") # Redirigir a planes en vez de bloquear
 
     return render_template(
         "index.html",
@@ -725,6 +739,12 @@ def index():
         days_left=days_left,
         cesium_ion_token=os.environ.get("CESIUM_ION_TOKEN", ""),
     )
+
+
+@app.route("/plans")
+def plans():
+    """Pantalla informativa de planes."""
+    return render_template("plans.html")
 
 
 # ----------------------------------------------------------------------
@@ -759,7 +779,7 @@ def dashboard_view():
         user_role=user["role"],
         subscription_status=user["subscription_status"],
         days_left=session.get("days_left"),
-        stats=stats
+        stats=stats,
     )
 
 
@@ -1492,6 +1512,103 @@ def report_pdf():
     buf.seek(0)
     filename = f"Reporte_Rentabilidad_{_slug(field.get('doc_name'))}.pdf"
     return send_file(buf, as_attachment=True, download_name=filename, mimetype="application/pdf")
+
+
+
+
+# ----------------------------------------------------------------------
+# Panel de administracion
+# ----------------------------------------------------------------------
+def _require_admin():
+    """Helper: valida sesion y rol admin. Retorna (user_dict, error_response)."""
+    user, err = _require_user()
+    if err:
+        return None, err
+    if not database.is_admin(user["id"]):
+        return None, (jsonify({"status": "error", "message": "Acceso de administrador requerido."}), 403)
+    return user, None
+
+
+@app.route("/admin")
+def admin_view():
+    """Backoffice exclusivo del dueno del SaaS."""
+    user, err = _require_admin()
+    if err:
+        return redirect("/login")
+
+    stats = database.get_admin_stats()
+    users = database.list_all_users()
+    # Convertir filas a dicts comodos para la plantilla
+    user_list = []
+    for row in users:
+        d = dict(row) if hasattr(row, "keys") else row
+        phone = (d.get("phone") if isinstance(d, dict) else None) or ""
+        user_list.append({
+            "id": d["id"],
+            "email": d["email"],
+            "full_name": d["full_name"],
+            "phone": phone,
+            "phone_digits": "".join(ch for ch in phone if ch.isdigit()),
+            "role": d["role"],
+            "subscription_status": d["subscription_status"],
+            "trial_ends_at": d["trial_ends_at"],
+            "created_at": d["created_at"],
+        })
+
+    return render_template(
+        "admin.html",
+        user_name=user["full_name"],
+        user_email=user["email"],
+        stats=stats,
+        users=user_list,
+    )
+
+
+@app.route("/api/admin/stats", methods=["GET"])
+def admin_stats():
+    """Devuelve estadisticas de uso para el panel de administracion."""
+    user, err = _require_admin()
+    if err:
+        return err
+    try:
+        stats = database.get_admin_stats()
+        return jsonify({
+            "status": "success",
+            "data": {
+                "users": stats["users"],
+                "trial": stats["trial"],
+                "pro": stats["pro"],
+                "enterprise": stats["enterprise"],
+                "parcels": stats["parcels"],
+                "hectares": stats["hectares"],
+                "today": stats["today"],
+                "week": stats["week"],
+                "month": stats["month"],
+            },
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": f"Error al obtener estadisticas: {e}"}), 500
+
+
+@app.route("/api/admin/users/<int:user_id>/subscription", methods=["POST"])
+def admin_set_subscription(user_id):
+    """Cambia la suscripcion de un usuario (activar / pasar a Pro / trial)."""
+    user, err = _require_admin()
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    new_status = (data.get("subscription_status") or "").strip().lower()
+    if not new_status:
+        return jsonify({"status": "error", "message": "Falta subscription_status."}), 400
+    try:
+        ok = database.set_user_subscription(user_id, new_status)
+    except ValueError as e:
+        return jsonify({"status": "error", "message": str(e)}), 400
+    except Exception as e:
+        return jsonify({"status": "error", "message": f"Error al actualizar: {e}"}), 500
+    if not ok:
+        return jsonify({"status": "error", "message": "Usuario no encontrado."}), 404
+    return jsonify({"status": "success", "message": f"Usuario #{user_id} -> {new_status}"})
 
 
 # ----------------------------------------------------------------------

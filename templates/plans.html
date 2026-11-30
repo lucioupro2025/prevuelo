@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}PreVuelo · Planes y Suscripción{% endblock %}
+
+{% block content %}
+<div class="app">
+    <header class="doc-head">
+        <div class="doc-brand">
+            <div class="doc-mark">PV</div>
+            <div>
+                <h1>PreVuelo</h1>
+                <p>Plano de campo</p>
+            </div>
+        </div>
+        <div class="doc-account">
+             <a href="/logout" class="btn btn-quiet">Salir</a>
+        </div>
+    </header>
+
+    <main class="workbench" style="grid-template-columns: 1fr; max-width: 800px; margin: 40px auto;">
+        <div class="block" style="text-align: center; padding: 40px;">
+            <h2 style="font-size: 2rem; margin-bottom: 1rem;">Tu periodo de prueba ha finalizado</h2>
+            <p style="color: var(--ink-3); margin-bottom: 2rem; font-size: 1.1rem;">
+                Para seguir operando con PreVuelo, por favor contactanos para activar tu suscripción.
+            </p>
+
+            <div class="notice" data-state="ok" style="display: inline-flex; margin-bottom: 2rem;">
+                <div>
+                    <strong>Plan Profesional</strong>
+                    Acceso total a visor 3D, reportes ilimitados, dashboard de campaña y gestión de lotes.
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <a href="https://wa.me/5492657284903" target="_blank" class="btn btn-accent" style="padding: 0 32px; font-size: 1.1rem;">
+                    Contactar para activar suscripción
+                </a>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

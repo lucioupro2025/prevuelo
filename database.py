@@ -93,9 +93,11 @@ def init_db():
                 email VARCHAR(255) UNIQUE NOT NULL,
                 password_hash VARCHAR(255) NOT NULL,
                 full_name VARCHAR(255) NOT NULL,
+                phone VARCHAR(50),
                 role VARCHAR(50) DEFAULT 'agronomo',
                 subscription_status TEXT DEFAULT 'trial',
                 trial_ends_at DATETIME,
+                is_admin TINYINT(1) DEFAULT 0,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
@@ -110,6 +112,10 @@ def init_db():
             cursor.execute("ALTER TABLE users ADD COLUMN subscription_status TEXT DEFAULT 'trial'")
         if "trial_ends_at" not in existing_cols:
             cursor.execute("ALTER TABLE users ADD COLUMN trial_ends_at DATETIME")
+        if "is_admin" not in existing_cols:
+            cursor.execute("ALTER TABLE users ADD COLUMN is_admin TINYINT(1) DEFAULT 0")
+        if "phone" not in existing_cols:
+            cursor.execute("ALTER TABLE users ADD COLUMN phone VARCHAR(50)")
 
         # Tabla de Lotes / Parcelas
         cursor.execute("""
@@ -151,9 +157,11 @@ def init_db():
             email TEXT UNIQUE NOT NULL,
             password_hash TEXT NOT NULL,
             full_name TEXT NOT NULL,
+            phone TEXT,
             role TEXT DEFAULT 'agronomo',
             subscription_status TEXT DEFAULT 'trial',
             trial_ends_at TIMESTAMP,
+            is_admin INTEGER DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
@@ -165,6 +173,10 @@ def init_db():
         cursor.execute("ALTER TABLE users ADD COLUMN subscription_status TEXT DEFAULT 'trial'")
     if "trial_ends_at" not in existing_cols:
         cursor.execute("ALTER TABLE users ADD COLUMN trial_ends_at TIMESTAMP")
+    if "is_admin" not in existing_cols:
+        cursor.execute("ALTER TABLE users ADD COLUMN is_admin INTEGER DEFAULT 0")
+    if "phone" not in existing_cols:
+        cursor.execute("ALTER TABLE users ADD COLUMN phone TEXT")
 
     # Tabla de Lotes / Parcelas
     cursor.execute("""
@@ -391,6 +403,71 @@ def get_user_aggregated_stats(user_id):
     }
 
 
+def is_admin(user_id):
+    """Verifica si un usuario tiene privilegios de administrador."""
+    user = get_user_by_id(user_id)
+    if not user:
+        return False
+    user_dict = dict(user) if hasattr(user, "keys") else user
+    return bool(user_dict.get("is_admin", 0))
+
+
+def get_admin_stats():
+    """Retorna métricas globales de la plataforma para el panel de administración."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    # Usuarios totales y por tipo de suscripción
+    cursor.execute("SELECT COUNT(*) FROM users")
+    total_users = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM users WHERE subscription_status = 'trial'")
+    trial_users = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM users WHERE subscription_status IN ('pro', 'active')")
+    pro_users = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM users WHERE subscription_status = 'enterprise'")
+    enterprise_users = cursor.fetchone()[0]
+
+    # Lotes y hectáreas totales
+    cursor.execute("SELECT COUNT(*), COALESCE(SUM(hectares), 0.0) FROM parcels")
+    parcels_row = cursor.fetchone()
+    total_parcels = parcels_row[0]
+    total_hectares = parcels_row[1]
+
+    # Reportes generados (hoy, 7 días, 30 días)
+    now = datetime.utcnow()
+    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0).strftime("%Y-%m-%d %H:%M:%S")
+    week_ago = (now - timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S")
+    month_ago = (now - timedelta(days=30)).strftime("%Y-%m-%d %H:%M:%S")
+
+    ph = "%s" if (HAS_MYSQL and _parse_mysql_dsn()) else "?"
+
+    cursor.execute(f"SELECT COUNT(*) FROM reports_history WHERE created_at >= {ph}", (today_start,))
+    today_reports = cursor.fetchone()[0]
+
+    cursor.execute(f"SELECT COUNT(*) FROM reports_history WHERE created_at >= {ph}", (week_ago,))
+    week_reports = cursor.fetchone()[0]
+
+    cursor.execute(f"SELECT COUNT(*) FROM reports_history WHERE created_at >= {ph}", (month_ago,))
+    month_reports = cursor.fetchone()[0]
+
+    conn.close()
+
+    return {
+        "users": total_users,
+        "trial": trial_users,
+        "pro": pro_users,
+        "enterprise": enterprise_users,
+        "parcels": total_parcels,
+        "hectares": round(float(total_hectares), 2),
+        "today": today_reports,
+        "week": week_reports,
+        "month": month_reports,
+    }
+
+
 # ----------------------------------------------------------------------
 # Operaciones sobre usuarios
 # ----------------------------------------------------------------------
@@ -435,20 +512,36 @@ def check_user_access(user):
         )
 
 
-def create_user(email: str, password: str, full_name: str, role: str = "agronomo"):
+def create_user(email: str, password: str, full_name: str, phone: str, role: str = "agronomo"):
     """
     Registra un nuevo usuario con 15 días de prueba gratuita.
     Retorna (user_id, None) en éxito o (None, error_msg) en caso de error.
     """
-    email = email.strip().lower()
-    full_name = full_name.strip()
+    email = (email or "").strip().lower()
+    full_name = (full_name or "").strip()
+    phone = (phone or "").strip()
 
-    if not email or "@" not in email:
+    if email and "@" not in email:
         return None, "Correo electrónico inválido."
     if not password or len(password) < 6:
         return None, "La contraseña debe tener al menos 6 caracteres."
     if not full_name:
         return None, "El nombre completo es requerido."
+    if not phone:
+        return None, "El número de teléfono es requerido."
+    if len(_normalize_phone(phone)) < 6:
+        return None, "Ingresá un teléfono válido (mínimo 6 dígitos)."
+    if role not in {"agronomo", "piloto", "empresa"}:
+        return None, "Seleccioná un perfil de operación."
+
+    # El email es opcional: si no lo cargan, se genera uno interno con el teléfono
+    # (el email es el identificador único de la tabla, no el dato de contacto).
+    if not email:
+        email = f"tel{_normalize_phone(phone)}@prevuelo.local"
+
+    # El teléfono es obligatorio y único: se usa también para iniciar sesión.
+    if get_user_by_phone(phone):
+        return None, "Ese número de teléfono ya se encuentra registrado."
 
     from werkzeug.security import generate_password_hash
 
@@ -465,16 +558,16 @@ def create_user(email: str, password: str, full_name: str, role: str = "agronomo
         if HAS_MYSQL and _parse_mysql_dsn():
             cursor.execute(
                 """INSERT INTO users 
-                   (email, password_hash, full_name, role, subscription_status, trial_ends_at) 
-                   VALUES (%s, %s, %s, %s, 'trial', %s)""",
-                (email, password_hash, full_name, role, trial_ends_str),
+                   (email, password_hash, full_name, phone, role, subscription_status, trial_ends_at, is_admin) 
+                   VALUES (%s, %s, %s, %s, %s, 'trial', %s, 0)""",
+                (email, password_hash, full_name, phone, role, trial_ends_str),
             )
         else:
             cursor.execute(
                 """INSERT INTO users 
-                   (email, password_hash, full_name, role, subscription_status, trial_ends_at) 
-                   VALUES (?, ?, ?, ?, 'trial', ?)""",
-                (email, password_hash, full_name, role, trial_ends_str),
+                   (email, password_hash, full_name, phone, role, subscription_status, trial_ends_at, is_admin) 
+                   VALUES (?, ?, ?, ?, ?, 'trial', ?, 0)""",
+                (email, password_hash, full_name, phone, role, trial_ends_str),
             )
         conn.commit()
         user_id = cursor.lastrowid
@@ -482,10 +575,46 @@ def create_user(email: str, password: str, full_name: str, role: str = "agronomo
     except Exception as exc:  # Incluye email duplicado
         text = str(exc)
         if "Duplicate" in text or "UNIQUE" in text or "unique" in text:
-            return None, "El correo electrónico ya se encuentra registrado."
+            return None, "El correo electrónico o el teléfono ya se encuentran registrados."
         return None, f"Error al registrar usuario: {exc}"
     finally:
         conn.close()
+
+
+def _normalize_phone(phone: str) -> str:
+    """Deja solo dígitos y un '+' inicial para comparar teléfonos."""
+    phone = (phone or "").strip()
+    has_plus = phone.startswith("+")
+    digits = "".join(ch for ch in phone if ch.isdigit())
+    return ("+" + digits) if has_plus else digits
+
+
+def _row_value(row, key: str, index: int):
+    """Lee un campo de una fila que puede ser dict, sqlite3.Row o tupla."""
+    try:
+        return row[key]
+    except Exception:
+        pass
+    try:
+        return row[index]
+    except Exception:
+        return None
+
+
+def get_user_by_phone(phone: str):
+    """Busca un usuario por su teléfono (comparando solo dígitos)."""
+    normalized = _normalize_phone(phone)
+    if not normalized:
+        return None
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM users WHERE phone IS NOT NULL")
+    rows = cursor.fetchall()
+    conn.close()
+    for row in rows:
+        if _normalize_phone(_row_value(row, "phone", 0) or "") == normalized:
+            return row
+    return None
 
 
 def get_user_by_email(email: str):
@@ -503,7 +632,7 @@ def get_user_by_id(user_id: int):
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(
-        "SELECT id, email, full_name, role, subscription_status, trial_ends_at, created_at FROM users WHERE id = ?",
+        "SELECT id, email, full_name, role, subscription_status, trial_ends_at, is_admin, created_at FROM users WHERE id = ?",
         (user_id,),
     )
     user = cursor.fetchone()
@@ -511,12 +640,56 @@ def get_user_by_id(user_id: int):
     return user
 
 
+def list_all_users():
+    """Lista todos los usuarios (para el panel de administracion)."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT id, email, full_name, phone, role, subscription_status, trial_ends_at, created_at FROM users ORDER BY created_at DESC"
+    )
+    rows = cursor.fetchall()
+    conn.close()
+    return rows
+
+
+def set_user_subscription(user_id: int, new_status: str):
+    """
+    Cambia el estado de suscripcion de un usuario.
+    new_status: 'trial' | 'active' | 'pro' | 'enterprise' | 'suspended'.
+    Si pasa a 'trial', reinicia trial_ends_at a 15 dias desde ahora.
+    Retorna True si se actualizo, False si no existe.
+    """
+    valid = {"trial", "active", "pro", "enterprise", "suspended"}
+    if new_status not in valid:
+        raise ValueError(f"Estado de suscripcion invalido: {new_status}")
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    if new_status == "trial":
+        trial_ends = (datetime.utcnow() + timedelta(days=15)).strftime("%Y-%m-%d %H:%M:%S")
+        cursor.execute(
+            "UPDATE users SET subscription_status = ?, trial_ends_at = ? WHERE id = ?",
+            (new_status, trial_ends, user_id),
+        )
+    else:
+        cursor.execute(
+            "UPDATE users SET subscription_status = ? WHERE id = ?",
+            (new_status, user_id),
+        )
+    conn.commit()
+    updated = cursor.rowcount
+    conn.close()
+    return updated > 0
+
+
 def verify_user_credentials(email: str, password: str):
     """
     Verifica las credenciales de un usuario y evalúa su vigencia de suscripción/trial.
+    El identificador puede ser el email o el teléfono.
     Retorna (user_dict, error_msg).
     """
-    user = get_user_by_email(email)
+    identifier = (email or "").strip()
+    user = get_user_by_email(identifier) if "@" in identifier else get_user_by_phone(identifier)
     if not user:
         return None, "Usuario no encontrado o credenciales incorrectas."
     from werkzeug.security import check_password_hash
@@ -548,5 +721,6 @@ def verify_user_credentials(email: str, password: str):
         "role": user_dict["role"],
         "subscription_status": user_dict["subscription_status"],
         "trial_ends_at": user_dict["trial_ends_at"],
+        "is_admin": bool(user_dict.get("is_admin", 0)),
         "days_left": days_left,
     }, None

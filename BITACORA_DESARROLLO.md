@@ -7,7 +7,7 @@ Este documento registra en tiempo real el progreso de desarrollo, las decisiones
 ## 📌 Estado Actual del Proyecto
 * **Fase:** Etapas 2, 3 y primer bloque de Etapa 4 (Dashboard de Campaña) implementados y verificados. **Etapa 2 cerrada:** despliegue preparado (soporte MySQL/MariaDB + carga `.env`). **Etapa 3 cerrada:** visor 3D con Cesium.js (globo, polígonos extrudidos, obstáculos 3D, cámara automática, toggle 2D/3D). **Etapa 4 en curso:** agregado de métricas planas en `reports_history`, endpoint `/api/stats` y vista de Dashboard (`templates/dashboard.html`) con resumen acumulado de hectáreas, litros, ahorro y tiempo de vuelo. Siguiente: sistema de roles y equipos.
 * **Fecha de inicio:** 2026-11-29
-* **Última actualización:** 2026-11-30 11:35
+* **Última actualización:** 2026-11-30 12:45
 * **Entorno actual:** Localhost (`http://localhost:8080`). Verificaciones adicionales en entorno de test.
 * **Motor de BD actual:** SQLite local (`prevuelo.db`) con soporte multi-motor para MySQL / MariaDB (Hostinger).
 * **Sistema de diseño:** `design.md` (estado **aplicado**) + `static/tokens.css` + `static/fonts.css` + `static/fonts/` + `static/app.css` + `templates/base.html`.
@@ -244,13 +244,22 @@ Este documento registra en tiempo real el progreso de desarrollo, las decisiones
 * **UI:** Se creó `templates/dashboard.html` con tarjetas resumen de métricas globales y se añadieron enlaces de navegación en `index.html` y `parcels.html`.
 * **Verificación:** Se confirmó que el guardado de historial (`_record_report_history`) ahora completa correctamente las nuevas columnas métricas.
 
+### [2026-11-30 12:45] - Mejoras Visual 3D: Relieve Real y Obstáculos
+
+* **Relieve del terreno:** Se incorporó soporte para `CESIUM_ION_TOKEN` (variable de entorno opcional). Sin token, el globo usa elipsoide plano; con token, se activa `createWorldTerrainAsync()` para relieve real (sierras, montañas). El token se inyecta en `main.py` vía `window.CESIUM_ION_TOKEN` en el template.
+* **Colores del terreno:** `globe.baseColor` y `backgroundColor` alineados al papel cálido del tema (`#F4F1E8` / `#F8F4EB`).
+* **Ocultación de créditos:** `.cesium-widget-credits` y `.cesium-credit-logoContainer` con `display:none !important` para no romper la composición visual.
+* **Capa OSM:** `OpenStreetMapImageryProvider` con `credit` vacío para evitar watermark visible.
+* **Obstáculos 3D:** Cilindros con `heightReference: RELATIVE_TO_GROUND` y posición base en z=0, para que se apoyen correctamente sobre el relieve. Se quitó el offset `height/2` que los hacía flotar. Se agregó `slices: 12` para cilindros más definidos.
+* **Canvas 2D oculto en 3D:** `canvas-map.style.display = 'none'` al entrar en 3D y `''` al volver a 2D, para evitar que los obstáculos del canvas 2D se dibujen sobre el globo 3D.
+* **Nota sobre georreferenciación:** Las coordenadas GPS de los obstáculos provienen del KML (sin elevación). En zonas con relieve pronunciado, los cilindros pueden no coincidir exactamente con la posición real del árbol/poste en el terreno 3D. Es una limitación de los datos, no del código.
 
 ---
 
 ## ⏭️ Próxima Acción Inmediata al Retomar
 
-1. Hacer commit de todo lo verificado (despliegue + visor 3D + Dashboard de campaña).
+1. Hacer commit de todo lo verificado (despliegue + visor 3D + Dashboard de campaña + mejoras visuales 3D).
 2. Despliegue efectivo en Hostinger: definir `SECRET_KEY`, credenciales MySQL y, opcionalmente, `CESIUM_ION_TOKEN` y `OTEL_EXPORTER_OTLP_ENDPOINT`.
 3. Iniciar **Paso 16 (Etapa 4)**: Sistema de roles y compartición de misiones entre usuarios dentro de una organización/empresa.
 
-> **Si se corta acá:** Etapas 1, 1.5, 2, 3 y la primera parte de la Etapa 4 (Dashboard) están completas y verificadas. La plataforma cuenta con persistencia de lotes por usuario, exportación GeoJSON/KML/PDF, visor 3D con Cesium.js y un panel de campaña acumulado.
+> **Si se corta acá:** Etapas 1, 1.5, 2, 3 y la primera parte de la Etapa 4 (Dashboard) están completas y verificadas. La plataforma cuenta con persistencia de lotes por usuario, exportación GeoJSON/KML/PDF, visor 3D con Cesium.js (relieve real opcional vía token ion, obstáculos apoyados en terreno) y un panel de campaña acumulado.

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Lote Traslasierra - Cordoba (Prueba 3D)</name>
+    <description>Lote de prueba en zona de relieve de montaña (Traslasierra, Córdoba, Argentina) para verificar el visor 3D con Cesium.js. Incluye 3 ambientes, home point y 2 obstáculos. Formato compatible con control DJI RC Plus / DJI Agras T50.</description>
+
+    <!-- Estilos de Ambientes y Marcadores -->
+    <Style id="styleAmbienteNorte">
+      <LineStyle>
+        <color>ff27ae60</color>
+        <width>2.5</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>7f2ecc71</color>
+        <fill>1</fill>
+        <outline>1</outline>
+      </PolyStyle>
+    </Style>
+
+    <Style id="styleAmbienteCentro">
+      <LineStyle>
+        <color>ff1b5a9c</color>
+        <width>2.5</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>7f9c5a1b</color>
+        <fill>1</fill>
+        <outline>1</outline>
+      </PolyStyle>
+    </Style>
+
+    <Style id="styleAmbienteSur">
+      <LineStyle>
+        <color>ffd35400</color>
+        <width>2.5</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>7ff39c12</color>
+        <fill>1</fill>
+        <outline>1</outline>
+      </PolyStyle>
+    </Style>
+
+    <Style id="styleHome">
+      <IconStyle>
+        <color>ff00ffff</color>
+        <scale>1.2</scale>
+      </IconStyle>
+    </Style>
+
+    <Style id="styleObstacle">
+      <IconStyle>
+        <color>ff0000ff</color>
+        <scale>1.1</scale>
+      </IconStyle>
+    </Style>
+
+    <!-- Polígono 1: Ambiente Norte (Ladera, 12.0 L/ha) -->
+    <Placemark>
+      <name>Ambiente Norte</name>
+      <description>Ladera de montaña con pendiente pronunciada. Vigor vegetativo medio según NDVI. Prescripción: 12.0 L/ha.</description>
+      <styleUrl>#styleAmbienteNorte</styleUrl>
+      <ExtendedData>
+        <Data name="Ambiente"><value>Ambiente Norte</value></Data>
+        <Data name="Dosis_L_ha"><value>12.0</value></Data>
+        <Data name="Cultivo"><value>Girasol</value></Data>
+        <Data name="Tratamiento"><value>Herbicida + Coadyuvante</value></Data>
+        <Data name="Area_ha"><value>8.20</value></Data>
+      </ExtendedData>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+              -64.8720,-31.9880,0
+              -64.8660,-31.9880,0
+              -64.8660,-31.9920,0
+              -64.8720,-31.9920,0
+              -64.8720,-31.9880,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+
+    <!-- Polígono 2: Ambiente Centro (Valle, 18.0 L/ha) -->
+    <Placemark>
+      <name>Ambiente Centro</name>
+      <description>Fondo de valle con suelo profundo y buena retención. Prescripción estándar: 18.0 L/ha.</description>
+      <styleUrl>#styleAmbienteCentro</styleUrl>
+      <ExtendedData>
+        <Data name="Ambiente"><value>Ambiente Centro</value></Data>
+        <Data name="Dosis_L_ha"><value>18.0</value></Data>
+        <Data name="Cultivo"><value>Girasol</value></Data>
+        <Data name="Tratamiento"><value>Fungicida</value></Data>
+        <Data name="Area_ha"><value>9.10</value></Data>
+      </ExtendedData>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+              -64.8720,-31.9920,0
+              -64.8660,-31.9920,0
+              -64.8660,-31.9960,0
+              -64.8720,-31.9960,0
+              -64.8720,-31.9920,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+
+    <!-- Polígono 3: Ambiente Sur (Bajo, 24.0 L/ha) -->
+    <Placemark>
+      <name>Ambiente Sur</name>
+      <description>Bajo con mayor presión de malezas. Prescripción VRT reforzada: 24.0 L/ha.</description>
+      <styleUrl>#styleAmbienteSur</styleUrl>
+      <ExtendedData>
+        <Data name="Ambiente"><value>Ambiente Sur</value></Data>
+        <Data name="Dosis_L_ha"><value>24.0</value></Data>
+        <Data name="Cultivo"><value>Girasol</value></Data>
+        <Data name="Tratamiento"><value>Dosis Reforzada VRT</value></Data>
+        <Data name="Area_ha"><value>25.15</value></Data>
+      </ExtendedData>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+              -64.8720,-31.9960,0
+              -64.8660,-31.9960,0
+              -64.8660,-32.0000,0
+              -64.8720,-32.0000,0
+              -64.8720,-31.9960,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+
+    <!-- Punto 1: Base de Operaciones / Home Helipad -->
+    <Placemark>
+      <name>Home Base</name>
+      <description>Helipad y estación de servicio en camioneta de apoyo. Piquete Noroeste fuera de la faja de aplicación.</description>
+      <styleUrl>#styleHome</styleUrl>
+      <Point>
+        <coordinates>-64.8725,-31.9885,0</coordinates>
+      </Point>
+    </Placemark>
+
+    <!-- Punto 2: Obstáculo - Arbol nativo -->
+    <Placemark>
+      <name>Arbol Principal</name>
+      <description>Espécimen nativo preservado. Radio de copa 6.0 m. Evasión radar obligatoria.</description>
+      <styleUrl>#styleObstacle</styleUrl>
+      <ExtendedData>
+        <Data name="Type"><value>tree</value></Data>
+        <Data name="Radius_m"><value>6.0</value></Data>
+        <Data name="Height_m"><value>9.5</value></Data>
+      </ExtendedData>
+      <Point>
+        <coordinates>-64.8690,-31.9940,0</coordinates>
+      </Point>
+    </Placemark>
+
+    <!-- Punto 3: Obstáculo - Poste de tendido eléctrico -->
+    <Placemark>
+      <name>Poste Tendido Electrico</name>
+      <description>Poste de línea rural de media tensión. Radio de exclusión de seguridad: 3.5 m.</description>
+      <styleUrl>#styleObstacle</styleUrl>
+      <ExtendedData>
+        <Data name="Type"><value>pole</value></Data>
+        <Data name="Radius_m"><value>3.5</value></Data>
+        <Data name="Height_m"><value>10.0</value></Data>
+      </ExtendedData>
+      <Point>
+        <coordinates>-64.8675,-31.9980,0</coordinates>
+      </Point>
+    </Placemark>
+
+  </Document>
+</kml>

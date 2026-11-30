@@ -103,6 +103,16 @@
     line-height: 1.5;
   }
 
+  .auth-home-row { margin-top: 16px; }
+  .auth-home { width: 100%; justify-content: center; }
+
+  .field label .help-inline {
+    color: var(--ink-3);
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
   @media (max-width: 480px) {
     .auth-body { padding: 16px 12px; }
     .auth-sheet { padding: 20px 18px 18px; }
@@ -163,9 +173,9 @@
           role="tabpanel" aria-labelledby="tab-login" {% if register_mode %}hidden{% endif %}>
 
       <div class="field">
-        <label for="login-email">Correo electrónico</label>
-        <input type="email" id="login-email" name="email" placeholder="agronomo@campo.com"
-               autocomplete="email" required {% if not register_mode %}autofocus{% endif %}
+        <label for="login-email">Correo o teléfono</label>
+        <input type="text" id="login-email" name="email" placeholder="agronomo@campo.com o +54 9 2657 123456"
+               autocomplete="username" required {% if not register_mode %}autofocus{% endif %}
                value="{{ email or '' }}">
       </div>
 
@@ -203,14 +213,22 @@
       </div>
 
       <div class="field">
-        <label for="reg-email">Correo electrónico</label>
+        <label for="reg-email">Correo electrónico <span class="help-inline">(opcional)</span></label>
         <input type="email" id="reg-email" name="email" placeholder="piloto@campo.com"
-               autocomplete="email" required value="{{ email or '' }}">
+               autocomplete="email" value="{{ email or '' }}">
+        <span class="help">Podés dejarlo vacío: te contactamos por teléfono.</span>
+      </div>
+
+      <div class="field">
+        <label for="reg-phone">Teléfono / WhatsApp de contacto</label>
+        <input type="tel" id="reg-phone" name="phone" placeholder="Ej. +54 9 2657 123456"
+               autocomplete="tel" required value="{{ phone or '' }}">
       </div>
 
       <div class="field">
         <label for="reg-role">Perfil de operación</label>
-        <select id="reg-role" name="role">
+        <select id="reg-role" name="role" required>
+          <option value="" disabled {% if not role %}selected{% endif %}>Seleccioná una opción</option>
           <option value="agronomo" {% if role == 'agronomo' %}selected{% endif %}>Agrónomo / asesor técnico</option>
           <option value="piloto" {% if role == 'piloto' %}selected{% endif %}>Piloto de dron agrícola</option>
           <option value="empresa" {% if role == 'empresa' %}selected{% endif %}>Empresa de servicios / flota</option>
@@ -232,6 +250,10 @@
         </svg>
       </button>
     </form>
+
+    <div class="auth-home-row">
+      <a href="/" class="btn btn-quiet auth-home">&#8592; Volver al inicio</a>
+    </div>
 
     <div class="auth-foot">
       <span>PreVuelo · Agricultura de precisión</span>
