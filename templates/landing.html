@@ -6,7 +6,7 @@
 <div class="app">
     <header class="doc-head">
         <div class="doc-brand">
-            <div class="doc-mark">PV</div>
+            <img src="/static/Logo%20PreVuelo_%20Drone%20y%20Campos%20Geom%C3%A9tricos.png" alt="PreVuelo" class="doc-logo" style="height: 40px; width: auto; flex: 0 0 auto;">
             <div>
                 <h1>PreVuelo</h1>
                 <p>Plano de campo · Planificación 3D</p>
@@ -33,7 +33,7 @@
                     muted 
                     loop 
                     playsinline 
-                    poster="/static/logo_prevuelo_futurista.png" 
+                    poster="/static/Logo%20PreVuelo_%20Drone%20y%20Campos%20Geom%C3%A9tricos.png" 
                     style="width: 100%; display: block; aspect-ratio: 16 / 9; object-fit: cover;"
                 >
                     <source src="{{ url_for('static', filename='promo_landing.mp4') }}" type="video/mp4">
@@ -50,7 +50,7 @@
             </div>
         </section>
 
-        <section class="workbench" style="grid-template-columns: repeat(3, 1fr); margin-top: 40px;">
+        <section class="workbench" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 40px; max-width: 1000px; margin-left: auto; margin-right: auto;">
             <div class="col">
                 <div class="block" style="margin-top: 0;">
                     <div class="block-head">
@@ -95,7 +95,7 @@
                         <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 8px;">Mensual</h3>
                         <p style="color: var(--ink-3); font-size: var(--text-meta); margin-bottom: 24px;">Ideal para operar mes a mes sin ataduras.</p>
                         <div style="font-family: var(--font-mono); font-size: 2.5rem; font-weight: 600; margin-bottom: 24px;">
-                            $10 <small style="font-size: 1rem; font-weight: normal; color: var(--ink-3);">USD / mes</small>
+                            $12.500 <small style="font-size: 1rem; font-weight: normal; color: var(--ink-3);">ARS / mes</small>
                         </div>
                     </div>
                     <a href="/login" class="btn" style="width: 100%; text-align: center; justify-content: center;">Elegir Mensual</a>
@@ -105,11 +105,11 @@
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
                             <h3 style="font-size: 1.25rem; font-weight: 600;">Anual</h3>
-                            <span class="status" style="background: var(--green); color: var(--paper);">2 meses gratis</span>
+                            <span class="status" style="background: var(--green); color: var(--paper);">21% de descuento</span>
                         </div>
                         <p style="color: var(--ink-2); font-size: var(--text-meta); margin-bottom: 24px;">Pago único por todo el año con descuento.</p>
                         <div style="font-family: var(--font-mono); font-size: 2.5rem; font-weight: 600; margin-bottom: 24px; color: var(--green-deep);">
-                            $100 <small style="font-size: 1rem; font-weight: normal; color: var(--ink-3);">USD / año</small>
+                            $99.000 <small style="font-size: 1rem; font-weight: normal; color: var(--ink-3);">ARS / año</small>
                         </div>
                     </div>
                     <a href="/login" class="btn btn-accent" style="width: 100%; text-align: center; justify-content: center;">Elegir Anual</a>

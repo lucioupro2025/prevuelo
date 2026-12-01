@@ -8,9 +8,9 @@ Herramienta de análisis pre-aplicación: toma un **lote real en formato KML** (
 
 El resultado se muestra en pantalla desde el primer segundo y puede descargarse como **informe PDF**.
 
-> 🌐 **Demo online (gratis, sin instalar nada):** [https://prevuelo.onrender.com](https://prevuelo.onrender.com)
->
-> Cada visitante tiene una **sesión independiente**: puede cargar su propio KML y mover las variables sin afectar a los demás. El servidor gratuito se duerme tras ~15 min de inactividad; la primera visita puede tardar ~30 s en despertar.
+> **Demo online:** próximamente en hosting propio.
+
+> Cada visitante tiene una **sesión independiente**: puede cargar su propio KML y mover las variables sin afectar a los demás.
 
 ---
 
@@ -155,7 +155,7 @@ Cada ambiente puede declarar `target_dose_l_ha` (o `dosis_l_ha`, `dosis`, `rate`
 | `/api/report/config` | `POST` | Actualiza variables y recalcula el informe (JSON). |
 | `/api/report_pdf` | `GET` | Genera y descarga el informe PDF del lote actual. |
 
-Todos los ejemplos usan `localhost:8080` para desarrollo local. En la demo online, reemplazalo por `https://prevuelo.onrender.com`.
+Todos los ejemplos usan `localhost:8080` para desarrollo local.
 
 ### Ejemplo: consumir el informe
 
@@ -273,20 +273,19 @@ http://localhost:8080
 
 Al iniciar, el servidor carga `test_mapa.kml` y calcula el informe automáticamente, por lo que la pantalla ya muestra el mapa y los KPIs sin necesidad de subir ningún archivo.
 
-> El servidor corre con `DEBUG = False` y escucha en `0.0.0.0`. El puerto se toma de la variable de entorno `PORT` (por defecto `8080`), lo que permite el despliegue en Render. Para desarrollo local podés cambiar `DEBUG = True` en `main.py` si querés recarga automática; los cambios en `templates/index.html` solo requieren refrescar el navegador.
+> El servidor corre con `DEBUG = False` y escucha en `0.0.0.0`. El puerto se toma de la variable de entorno `PORT` (por defecto `8080`). Para desarrollo local podés cambiar `DEBUG = True` en `main.py` si querés recarga automática; los cambios en `templates/index.html` solo requieren refrescar el navegador.
 
-### 5. Despliegue (Render.com)
+### 5. Despliegue
 
-El repositorio está conectado a Render con esta configuración:
+La aplicación es compatible con cualquier plataforma que soporte Python + Gunicorn (Railway, Fly.io, VPS propio, etc.):
 
 | Campo | Valor |
 | :--- | :--- |
 | **Runtime** | Python 3 |
 | **Build Command** | `pip install -r requirements.txt` |
 | **Start Command** | `gunicorn main:app --bind 0.0.0.0:$PORT` |
-| **Plan** | Free |
 
-Cada push a `main` dispara un deploy automático. La URL pública es [https://prevuelo.onrender.com](https://prevuelo.onrender.com).
+Configurá la variable de entorno `PORT` según tu proveedor. La base de datos SQLite (`prevuelo.db`) se crea automáticamente en el directorio de trabajo.
 
 ---
 

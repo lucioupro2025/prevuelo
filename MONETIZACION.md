@@ -4,6 +4,15 @@ Este documento define el ciclo de vida de suscripción de los usuarios, desde el
 
 ---
 
+## 💰 Precios (Actualizados 2026)
+
+| Plan | Precio | Facturación |
+|------|--------|-------------|
+| **Mensual** | **$12.500 ARS** | Mes a mes |
+| **Anual** | **$99.000 ARS** | Pago único anual (21% descuento vs mensual) |
+
+---
+
 ## 📌 Estado Actual (MVP Manual)
 La tabla `users` ya cuenta con los campos necesarios:
 - `subscription_status`: `trial` | `active` | `expired`
@@ -33,6 +42,7 @@ Para automatizar esto en el futuro sin modificar la lógica central del SaaS, im
 
 ### 2. Pantalla de Planes (`/plans`)
 - Ya implementada para informar al usuario sobre su estado y ofrecer el contacto directo (WhatsApp) para la activación manual en esta etapa inicial.
+- Muestra ambos planes con precios en ARS y enlaces directos a WhatsApp con mensaje prellenado.
 
 ### 3. Integración futura
 - Cuando decidamos automatizar, el webhook de MercadoPago disparará un workflow en `n8n`.
