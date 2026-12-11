@@ -863,6 +863,9 @@
     function drawBasemap(W, H, field, sx, sy, scale, ox, oy) {
       var attribution = $("map-attribution");
 
+      /* En 3D la atribución la administra setViewMode(): no pisarla. */
+      if (viewMode === "3d") return;
+
       if (basemapMode === "none") {
         attribution.hidden = true;
         return;
@@ -1213,6 +1216,217 @@
       ctx.fillText("N", x, y + 17);
     }
 
+    /* ---------------- Relieve del terreno (DEM local, sin API key) ----------------
+     * Los tiles "Terrarium" del AWS Open Data codifican la elevación en RGB:
+     *     altura (m) = R * 256 + G + B / 256 - 32768
+     * Se decodifican a una grilla de 33 x 33 y se entregan a
+     * Cesium.CustomHeightmapTerrainProvider, que arma la malla del relieve.
+     * Fuente: https://registry.opendata.aws/terrain-tiles/ (SRTM / GMTED / NED).
+     * Cesium espera la fila 0 al norte, igual que el orden de los PNG. */
+    var TERRAIN_TILE_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
+    var TERRAIN_GRID = 33;          /* muestras por lado de cada tile */
+    var TERRAIN_MAX_LEVEL = 15;     /* zoom máximo publicado por el dataset */
+    var TERRAIN_CAMERA_LEVEL = 13;  /* zoom usado para ubicar la cámara */
+    var TERRAIN_CACHE_MAX = 128;
+    var terrainTiles = new Map();
+    var terrainCanvas = null;
+    var terrainCtx = null;
+    var terrainFallbackHeight = 0;
+    var terrainOkCount = 0;
+    var terrainFailCount = 0;
+    var terrainDisabled = false;
+
+    function terrainFlat(height) {
+      var grid = new Float32Array(TERRAIN_GRID * TERRAIN_GRID);
+      if (height) grid.fill(height);
+      return grid;
+    }
+
+    /* Interpolación bilineal sobre una grilla de alturas ya decodificada */
+    function terrainSample(grid, w, h, fx, fy) {
+      var x0 = Math.floor(fx), y0 = Math.floor(fy);
+      var x1 = Math.min(x0 + 1, w - 1), y1 = Math.min(y0 + 1, h - 1);
+      var tx = fx - x0, ty = fy - y0;
+      var north = grid[y0 * w + x0] * (1 - tx) + grid[y0 * w + x1] * tx;
+      var south = grid[y1 * w + x0] * (1 - tx) + grid[y1 * w + x1] * tx;
+      return north * (1 - ty) + south * ty;
+    }
+
+    /* PNG 256 x 256 -> grilla de alturas en metros */
+    function terrainGridFromImage(image) {
+      var w = image.width, h = image.height;
+      var pixels = image.data;
+      var raw = new Float32Array(w * h);
+      for (var i = 0, p = 0; i < raw.length; i++, p += 4) {
+        raw[i] = pixels[p] * 256 + pixels[p + 1] + pixels[p + 2] / 256 - 32768;
+      }
+      var grid = new Float32Array(TERRAIN_GRID * TERRAIN_GRID);
+      for (var row = 0; row < TERRAIN_GRID; row++) {
+        var fy = (row / (TERRAIN_GRID - 1)) * (h - 1);
+        for (var col = 0; col < TERRAIN_GRID; col++) {
+          var fx = (col / (TERRAIN_GRID - 1)) * (w - 1);
+          grid[row * TERRAIN_GRID + col] = terrainSample(raw, w, h, fx, fy);
+        }
+      }
+      return grid;
+    }
+
+    function decodeTerrainBlob(blob) {
+      if (typeof createImageBitmap === "function") {
+        return createImageBitmap(blob);
+      }
+      return new Promise(function (resolve, reject) {
+        var url = URL.createObjectURL(blob);
+        var img = new Image();
+        img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("Tile DEM ilegible")); };
+        img.src = url;
+      });
+    }
+
+    function terrainTileUrl(z, x, y) {
+      return TERRAIN_TILE_URL.replace("{z}", z).replace("{x}", x).replace("{y}", y);
+    }
+
+    function loadTerrainTile(z, x, y) {
+      var key = z + "/" + x + "/" + y;
+      var cached = terrainTiles.get(key);
+      if (cached) return cached;
+
+      var pending = fetch(terrainTileUrl(z, x, y), { mode: "cors", credentials: "omit" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.blob();
+        })
+        .then(decodeTerrainBlob)
+        .then(function (bitmap) {
+          if (!terrainCanvas) {
+            terrainCanvas = document.createElement("canvas");
+            try {
+              terrainCtx = terrainCanvas.getContext("2d", { willReadFrequently: true });
+            } catch (e) {
+              terrainCtx = terrainCanvas.getContext("2d");
+            }
+          }
+          var width = bitmap.width, height = bitmap.height;
+          terrainCanvas.width = width;
+          terrainCanvas.height = height;
+          terrainCtx.drawImage(bitmap, 0, 0);
+          if (bitmap.close) bitmap.close();
+          var grid = terrainGridFromImage(terrainCtx.getImageData(0, 0, width, height));
+          terrainOkCount++;
+          /* Altura de referencia para tiles que fallen: evita un pozo a nivel del mar */
+          terrainFallbackHeight = grid[(TERRAIN_GRID * TERRAIN_GRID - 1) >> 1];
+          return grid;
+        })
+        .catch(function (err) {
+          terrainFailCount++;
+          if (window.console && console.warn) console.warn("[terreno] tile " + key, err);
+          disableTerrainIfHopeless();
+          return terrainFlat(terrainFallbackHeight);
+        });
+
+      terrainTiles.set(key, pending);
+      if (terrainTiles.size > TERRAIN_CACHE_MAX) {
+        terrainTiles.delete(terrainTiles.keys().next().value);
+      }
+      return pending;
+    }
+
+    /* Por encima del zoom máximo del dataset se reutiliza el tile padre y se
+     * recorta la porción pedida, en lugar de solicitar tiles inexistentes. */
+    function terrainSubGrid(parent, span, ox, oy) {
+      var last = TERRAIN_GRID - 1;
+      var grid = new Float32Array(TERRAIN_GRID * TERRAIN_GRID);
+      for (var row = 0; row < TERRAIN_GRID; row++) {
+        var fy = (oy + (row / last) * span) * last;
+        for (var col = 0; col < TERRAIN_GRID; col++) {
+          var fx = (ox + (col / last) * span) * last;
+          grid[row * TERRAIN_GRID + col] = terrainSample(parent, TERRAIN_GRID, TERRAIN_GRID, fx, fy);
+        }
+      }
+      return grid;
+    }
+
+    function loadTerrainLevel(x, y, level) {
+      if (level <= TERRAIN_MAX_LEVEL) return loadTerrainTile(level, x, y);
+      var shift = level - TERRAIN_MAX_LEVEL;
+      var span = 1 / Math.pow(2, shift);
+      var px = x >> shift, py = y >> shift;
+      var ox = (x - (px << shift)) * span;
+      var oy = (y - (py << shift)) * span;
+      return loadTerrainTile(TERRAIN_MAX_LEVEL, px, py).then(function (parent) {
+        return terrainSubGrid(parent, span, ox, oy);
+      });
+    }
+
+    /* Elevación del terreno en un punto (m), reutilizando los tiles cacheados */
+    function terrainHeightAt(lon, lat, level) {
+      if (terrainDisabled) return Promise.resolve(0);
+      var n = Math.pow(2, level);
+      var fx = (lon + 180) / 360 * n;
+      var rad = lat * Math.PI / 180;
+      var fy = (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n;
+      var tx = Math.floor(fx), ty = Math.floor(fy);
+      return loadTerrainTile(level, tx, ty).then(function (grid) {
+        var last = TERRAIN_GRID - 1;
+        return terrainSample(grid, TERRAIN_GRID, TERRAIN_GRID, (fx - tx) * last, (fy - ty) * last);
+      }).catch(function () { return 0; });
+    }
+
+    function disableTerrainIfHopeless() {
+      if (terrainDisabled || terrainOkCount > 0 || terrainFailCount < 6) return;
+      terrainDisabled = true;
+      if (!cesiumViewer || !window.Cesium) return;
+      cesiumViewer.terrainProvider = new window.Cesium.EllipsoidTerrainProvider();
+      cesiumViewer.scene.globe.depthTestAgainstTerrain = false;
+      if (window.__prevuelo3d) window.__prevuelo3d.terrain = "ellipsoid";
+      var note = $("map-attribution");
+      if (note) note.hidden = true;
+      toast("No se pudo cargar el relieve del terreno; se muestra el globo plano.", "error");
+    }
+
+    function createTerrainProvider(C) {
+      return new C.CustomHeightmapTerrainProvider({
+        width: TERRAIN_GRID,
+        height: TERRAIN_GRID,
+        tilingScheme: new C.WebMercatorTilingScheme(),
+        credit: "Terreno: AWS Terrain Tiles",
+        callback: function (x, y, level) {
+          return loadTerrainLevel(x, y, level);
+        }
+      });
+    }
+
+    /* Texto de atribución del visor 3D cuando el relieve es propio */
+    function terrainAttribution() {
+      return "Terreno: AWS Terrain Tiles (SRTM/GMTED/NED) · Imágenes: " +
+        (window.CESIUM_ION_TOKEN ? "Cesium ion" : "OpenStreetMap");
+    }
+
+    /* Activa la malla DEM propia. Devuelve false si Cesium no la soporta. */
+    function useCustomTerrain(C) {
+      if (terrainDisabled || !C.CustomHeightmapTerrainProvider || !C.WebMercatorTilingScheme) {
+        return false;
+      }
+      try {
+        cesiumViewer.terrainProvider = createTerrainProvider(C);
+        cesiumViewer.scene.globe.depthTestAgainstTerrain = true;
+        window.__prevuelo3d.terrain = "dem";
+        var note = $("map-attribution");
+        if (note && viewMode === "3d") {
+          note.textContent = terrainAttribution();
+          note.hidden = false;
+        }
+        return true;
+      } catch (e) {
+        window.__prevuelo3d.terrain = "ellipsoid";
+        window.__prevuelo3d.terrainError = (e && (e.message || String(e))) || "error desconocido";
+        if (window.console && console.warn) console.warn("[terreno]", e);
+        return false;
+      }
+    }
+
     /* ---------------- Visor 3D (Cesium) ---------------- */
     function initCesium() {
       if (cesiumViewer || !window.Cesium) return;
@@ -1243,7 +1457,7 @@
         cesiumViewer.cesiumWidget.creditContainer.style.display = "none";
         cesiumViewer.scene.globe.depthTestAgainstTerrain = false;
         /* Hook de depuración (permite inspeccionar el visor desde la consola) */
-        window.__prevuelo3d = { viewer: cesiumViewer, entities: 0 };
+        window.__prevuelo3d = { viewer: cesiumViewer, entities: 0, heightAt: terrainHeightAt };
         /* Capa de imágenes OpenStreetMap cuando no hay token de ion */
         if (!window.CESIUM_ION_TOKEN) {
           cesiumViewer.imageryLayers.addImageryProvider(
@@ -1274,16 +1488,196 @@
             cesiumViewer.scene.canvas.style.cursor = "default";
           }
         }, C.ScreenSpaceEventType.MOUSE_MOVE);
-        /* Si hay token, usar el relieve real del terreno */
+        /* Relieve del terreno:
+         *  - con token de Cesium ion: terreno global de ion (mayor detalle);
+         *  - sin token, o si ion falla (cuota/token vencido): malla DEM propia.
+         *    Así el 3D tiene relieve real sin cuentas ni API keys. */
         if (window.CESIUM_ION_TOKEN && C.createWorldTerrainAsync) {
           C.createWorldTerrainAsync().then(function (terrain) {
             cesiumViewer.terrainProvider = terrain;
+            window.__prevuelo3d.terrain = "ion";
+            cesiumViewer.scene.globe.depthTestAgainstTerrain = true;
             render3D();
-          }).catch(function () {});
+          }).catch(function () {
+            useCustomTerrain(C);
+          });
+        } else {
+          useCustomTerrain(C);
         }
       } catch (e) {
         toast("No se pudo iniciar la vista 3D: " + (e.message || e), "error");
       }
+    }
+
+    /* ---------------- Volumen de los ambientes (extrusión) ----------------
+     * Una mancha plana se lee mal en lotes con pendiente. Cada ambiente se
+     * dibuja como un prisma: una tapa a la altura del terreno + espesor y
+     * paredes que bajan hasta enterrarse bajo el suelo. El espesor es una
+     * exageración visual proporcional al tamaño del lote (como en los mapas
+     * 3D temáticos), no una altura real de aplicación. */
+    var ZONE_VOLUME_RATIO = 0.08;
+    var ZONE_VOLUME_MIN = 8;
+    var ZONE_VOLUME_MAX = 250;
+    var render3DToken = 0;
+    var zoneCaps = null;
+
+    function fieldSpanMeters(field) {
+      var bounds = field && field.gps_bounds;
+      if (!bounds) return 0;
+      var minLon = Number(bounds.min_lon);
+      var maxLon = Number(bounds.max_lon);
+      var minLat = Number(bounds.min_lat);
+      var maxLat = Number(bounds.max_lat);
+      if (![minLon, maxLon, minLat, maxLat].every(isFinite)) return 0;
+      var centerLat = (minLat + maxLat) / 2;
+      return Math.max(
+        (maxLon - minLon) * 111320 * Math.cos(centerLat * Math.PI / 180),
+        (maxLat - minLat) * 111320
+      ) || 0;
+    }
+
+    function zoneVolumeHeight(spanM) {
+      if (!isFinite(spanM) || spanM <= 0) return ZONE_VOLUME_MIN;
+      return Math.max(ZONE_VOLUME_MIN, Math.min(ZONE_VOLUME_MAX, spanM * ZONE_VOLUME_RATIO));
+    }
+
+    function zoneProperties(zone, name) {
+      return {
+        zoneName: name,
+        hectares: zone.hectares,
+        dose: zone.target_dose_l_ha,
+        description: zone.description || ""
+      };
+    }
+
+    /* Las tapas se dibujan como primitivas: el camino de entidades usa
+     * CoplanarPolygonGeometry, que proyecta la tapa sobre un plano y pierde
+     * el relieve del lote. PolygonGeometry con perPositionHeight conserva la
+     * altura de cada vértice. */
+    function zoneCapCollection(C) {
+      if (!zoneCaps) {
+        zoneCaps = new C.PrimitiveCollection();
+        cesiumViewer.scene.primitives.add(zoneCaps);
+        if (window.__prevuelo3d) window.__prevuelo3d.zoneCaps = zoneCaps;
+      }
+      return zoneCaps;
+    }
+
+    function zonePickProperties(C, zone, name) {
+      return {
+        properties: {
+          zoneName: new C.ConstantProperty(name),
+          hectares: new C.ConstantProperty(zone.hectares),
+          dose: new C.ConstantProperty(zone.target_dose_l_ha),
+          description: new C.ConstantProperty(zone.description || "")
+        }
+      };
+    }
+
+    /* Alturas del suelo en los vértices del ambiente. En modo ion se muestrea
+     * el terreno activo (más preciso); con el DEM propio se usa la misma grilla
+     * que alimenta al proveedor, así las paredes coinciden con la malla. */
+    function sampleGroundHeights(points) {
+      var C = window.Cesium;
+      var fallback = function () {
+        return Promise.all(points.map(function (p) {
+          return terrainHeightAt(p.lon, p.lat, TERRAIN_MAX_LEVEL);
+        }));
+      };
+      var mode = window.__prevuelo3d && window.__prevuelo3d.terrain;
+      var provider = cesiumViewer && cesiumViewer.terrainProvider;
+      if (mode === "ion" && provider && C.sampleTerrainMostDetailed) {
+        var cartos = points.map(function (p) {
+          return C.Cartographic.fromDegrees(p.lon, p.lat);
+        });
+        return C.sampleTerrainMostDetailed(provider, cartos).then(function (sampled) {
+          return sampled.map(function (c) { return c.height; });
+        }).catch(fallback);
+      }
+      return fallback();
+    }
+
+    function addZoneVolume(zone, index, spanM, token) {
+      var C = window.Cesium;
+      var gps = zone.gps_coordinates || [];
+      var points = [];
+      gps.forEach(function (c) {
+        var lon = Number(c[0]);
+        var lat = Number(c[1]);
+        if (isFinite(lon) && isFinite(lat)) points.push({ lon: lon, lat: lat });
+      });
+      /* Los KML suelen repetir el primer vértice al cierre del anillo */
+      if (points.length > 3) {
+        var first = points[0];
+        var last = points[points.length - 1];
+        if (Math.abs(first.lon - last.lon) < 1e-9 && Math.abs(first.lat - last.lat) < 1e-9) {
+          points.pop();
+        }
+      }
+      if (points.length < 3) return;
+
+      var depth = zoneVolumeHeight(spanM);
+      sampleGroundHeights(points).then(function (ground) {
+        if (token !== render3DToken || !cesiumViewer || viewMode !== "3d") return;
+        var viewer = cesiumViewer;
+        var name = zone.name || ("Ambiente " + (index + 1));
+        var color = C.Color.fromCssColorString(zoneColor(zone, index));
+        var sideColor = C.Color.multiplyByScalar(color, 0.72, new C.Color());
+        sideColor.alpha = 0.58;
+
+        var topPositions = points.map(function (p, i) {
+          return C.Cartesian3.fromDegrees(p.lon, p.lat, ground[i] + depth);
+        });
+        var groundPositions = points.map(function (p) {
+          return C.Cartesian3.fromDegrees(p.lon, p.lat, 0);
+        });
+        var topHeights = ground.map(function (h) { return h + depth; });
+        /* La base se entierra más abajo que el espesor para que ningún error
+         * de muestreo del terreno deje la pared flotando. */
+        var bottomHeights = ground.map(function (h) { return h - depth - 2; });
+
+        /* Tapa: sigue la pendiente del ambiente y define el borde superior */
+        var capGeometry = C.PolygonGeometry.fromPositions({
+          positions: topPositions,
+          vertexFormat: C.PerInstanceColorAppearance.VERTEX_FORMAT,
+          perPositionHeight: true
+        });
+        var capPrimitive = new C.Primitive({
+          geometryInstances: new C.GeometryInstance({
+            geometry: capGeometry,
+            attributes: {
+              color: C.ColorGeometryInstanceAttribute.fromColor(color.withAlpha(0.40))
+            },
+            id: zonePickProperties(C, zone, name)
+          }),
+          appearance: new C.PerInstanceColorAppearance({ translucent: true, flat: true }),
+          asynchronous: false
+        });
+        zoneCapCollection(C).add(capPrimitive);
+
+        /* Borde superior para que el volumen se lea nítido */
+        viewer.entities.add({
+          name: name + " (borde)",
+          polyline: {
+            positions: topPositions.concat([topPositions[0]]),
+            width: 2,
+            material: color.withAlpha(0.95)
+          },
+          properties: zoneProperties(zone, name)
+        });
+
+        /* Paredes: dan el volumen y acompañan el relieve del lote */
+        viewer.entities.add({
+          name: name + " (volumen)",
+          wall: {
+            positions: groundPositions,
+            maximumHeights: topHeights,
+            minimumHeights: bottomHeights,
+            material: sideColor
+          },
+          properties: zoneProperties(zone, name)
+        });
+      });
     }
 
     function flyToField3D() {
@@ -1299,80 +1693,53 @@
 
       var centerLon = (minLon + maxLon) / 2;
       var centerLat = (minLat + maxLat) / 2;
-      /* Altura según el tamaño del lote para encuadrarlo */
-      var spanM = Math.max(
-        (maxLon - minLon) * 111320 * Math.cos(centerLat * Math.PI / 180),
-        (maxLat - minLat) * 111320
-      ) || 500;
-      var height = Math.max(220, spanM * 1.7);
+      /* Radio envolvente del lote: media diagonal más el volumen de los
+       * ambientes, para que el encuadre no recorte ninguna esquina. */
+      var spanM = fieldSpanMeters(currentField) || 500;
+      var spanLonM = (maxLon - minLon) * 111320 * Math.cos(centerLat * Math.PI / 180);
+      var spanLatM = (maxLat - minLat) * 111320;
+      var radius = 0.5 * Math.sqrt(spanLonM * spanLonM + spanLatM * spanLatM) +
+        zoneVolumeHeight(spanM);
+      if (!isFinite(radius) || radius <= 0) radius = spanM * 0.6;
+      var range = Math.max(320, radius * 3.4);
 
-      /* Volar sobre el terreno real: usar endTransform/heightReference relativo
-       * para que la cámara no quede a nivel del mar cuando hay relieve. */
-      cesiumViewer.camera.flyTo({
-        destination: C.Cartesian3.fromDegrees(centerLon, centerLat - spanM / 70000, height),
-        orientation: {
-          heading: 0,
-          pitch: C.Math.toRadians(-38),
-          roll: 0
-        },
-        duration: 1.2
+      /* La cámara vuela a altura absoluta, así que hay que sumar el relieve
+       * del centro del lote para no quedar por debajo del terreno. Se ubica
+       * al sur del centro, mirando al norte con una inclinación de 38°, con
+       * el centro del lote exactamente en el centro de la pantalla. */
+      terrainHeightAt(centerLon, centerLat, TERRAIN_CAMERA_LEVEL).then(function (ground) {
+        var base = isFinite(ground) ? ground : 0;
+        var pitch = C.Math.toRadians(-38);
+        var drop = range * Math.cos(-pitch);  /* distancia horizontal al centro */
+        var climb = range * Math.sin(-pitch); /* altura sobre el centro */
+        var camLat = centerLat - drop / 111320;
+        cesiumViewer.camera.flyTo({
+          destination: C.Cartesian3.fromDegrees(centerLon, camLat, base + climb),
+          orientation: { heading: 0, pitch: pitch, roll: 0 },
+          duration: 1.2
+        });
       });
-      /* Ajustar la cámara a la elevación del terreno en el centro del lote */
-      if (window.CESIUM_ION_TOKEN && C.sampleTerrainMostDetailed) {
-        C.sampleTerrainMostDetailed(cesiumViewer.terrainProvider, [
-          C.Cartographic.fromDegrees(centerLon, centerLat)
-        ]).then(function (updated) {
-          var ground = updated[0] && updated[0].height;
-          if (isFinite(ground) && cesiumViewer.camera.positionCartographic.height < ground) {
-            cesiumViewer.camera.setView({
-              destination: C.Cartesian3.fromDegrees(centerLon, centerLat - spanM / 70000, ground + height)
-            });
-          }
-        }).catch(function () {});
-      }
     }
 
     function render3D() {
       if (!cesiumViewer || !currentField) return;
       var C = window.Cesium;
       var viewer = cesiumViewer;
+      var token = ++render3DToken;
+      if (zoneCaps) zoneCaps.removeAll(true);
       viewer.entities.removeAll();
 
       var field = currentField;
       var zones = field.zones || [];
+      var spanM = fieldSpanMeters(field);
+      if (window.__prevuelo3d) {
+        window.__prevuelo3d.volumeDepth = zoneVolumeHeight(spanM);
+      }
 
       zones.forEach(function (zone, index) {
-        var gps = zone.gps_coordinates || [];
-        if (gps.length < 3) return;
-        var positions = [];
-        gps.forEach(function (c) {
-          var lon = Number(c[0]);
-          var lat = Number(c[1]);
-          if (isFinite(lon) && isFinite(lat)) {
-            positions.push(C.Cartesian3.fromDegrees(lon, lat, 0));
-          }
-        });
-        if (positions.length < 3) return;
-
-        var color = C.Color.fromCssColorString(zoneColor(zone, index));
-        viewer.entities.add({
-          name: zone.name || ("Ambiente " + (index + 1)),
-          polygon: {
-            hierarchy: new C.PolygonHierarchy(positions),
-            material: color.withAlpha(0.42),
-            outline: true,
-            outlineColor: color,
-            outlineWidth: 2.5,
-            heightReference: C.HeightReference.CLAMP_TO_GROUND,
-            classificationType: C.ClassificationType.TERRAIN
-          },
-          properties: {
-            zoneName: zone.name || ("Ambiente " + (index + 1)),
-            hectares: zone.hectares,
-            dose: zone.target_dose_l_ha,
-            description: zone.description || ""
-          }
-        });
+        if ((zone.gps_coordinates || []).length >= 3) {
+          addZoneVolume(zone, index, spanM, token);
+        }
       });
 
       (field.obstacles || []).forEach(function (obs) {
@@ -1441,10 +1808,16 @@
         }
         canvas.style.display = "none";
         tooltip.hidden = true;
-        $("map-attribution").hidden = true;
         empty.hidden = true;
         container.hidden = false;
         initCesium();
+        var note3d = $("map-attribution");
+        if (window.__prevuelo3d && window.__prevuelo3d.terrain === "dem") {
+          note3d.textContent = terrainAttribution();
+          note3d.hidden = false;
+        } else {
+          note3d.hidden = true;
+        }
         if (cesiumViewer) {
           cesiumViewer.resize();
           render3D();

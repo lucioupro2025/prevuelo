@@ -7,7 +7,7 @@ Este documento registra en tiempo real el progreso de desarrollo, las decisiones
 ## 📌 Estado Actual del Proyecto
 * **Fase:** Etapas 2, 3 y primer bloque de Etapa 4 (Dashboard de Campaña) implementados y verificados. **Etapa 2 cerrada:** despliegue preparado (soporte MySQL/MariaDB + carga `.env`). **Etapa 3 cerrada:** visor 3D con Cesium.js (globo, polígonos extrudidos, obstáculos 3D, cámara automática, toggle 2D/3D). **Etapa 4 en curso:** agregado de métricas planas en `reports_history`, endpoint `/api/stats` y vista de Dashboard (`templates/dashboard.html`) con resumen acumulado de hectáreas, litros, ahorro y tiempo de vuelo. Siguiente: sistema de roles y equipos.
 * **Fecha de inicio:** 2026-11-29
-* **Última actualización:** 2026-11-30 12:45
+* **Última actualización:** 2026-12-10 18:02
 * **Entorno actual:** Localhost (`http://localhost:8080`). Verificaciones adicionales en entorno de test.
 * **Motor de BD actual:** SQLite local (`prevuelo.db`) con soporte multi-motor para MySQL / MariaDB (Hostinger).
 * **Sistema de diseño:** `design.md` (estado **aplicado**) + `static/tokens.css` + `static/fonts.css` + `static/fonts/` + `static/app.css` + `templates/base.html`.
@@ -63,6 +63,30 @@ Este documento registra en tiempo real el progreso de desarrollo, las decisiones
 ---
 
 ## 📝 Registro de Avances y Decisiones
+
+### [2026-12-10 18:02] - Ambientes 3D como volumen (extrusión con paredes)
+* **Motivación:** los ambientes se dibujaban como una mancha plana pegada al terreno (`entity.polygon` + `CLAMP_TO_GROUND`). En un lote con pendiente no se leían como superficie de aplicación y el borde se perdía contra el relieve.
+* **Diseño:** cada ambiente es ahora un prisma con dos piezas:
+  - **tapa** a `terreno + espesor`, que sigue la pendiente del lote;
+  - **paredes** (`WallGraphics`) desde `terreno + espesor` hasta `terreno − espesor − 2 m`, para que la base quede siempre enterrada y ninguna diferencia de muestreo deje la pared flotando.
+  Se conserva `properties` (`zoneName`, hectáreas, dosis) en las dos piezas para que el tooltip 3D siga funcionando.
+* **Espesor:** exageración visual, no altura agronómica real: **8 % del lado mayor del lote**, acotado a `[8, 250] m` (`ZONE_VOLUME_RATIO/MIN/MAX`). Se calibró midiendo la altura proyectada en pantalla: con 3 % el prisma medía 5 px en el encuadre general (seguía leyéndose como mancha); con 8 % mide ~18 px en un lote de 600 m.
+* **Tapa con primitiva, no con entidad:** en Cesium 1.119, un `entity.polygon` con `perPositionHeight` pasa por `CoplanarPolygonGeometry`, que proyecta los vértices sobre un plano de mejor ajuste y **aplana** la tapa. `PolygonGeometry` con `perPositionHeight` conserva la altura de cada vértice. La tapa se dibuja como `Primitive` (`PerInstanceColorAppearance`, translúcida) en una `PrimitiveCollection` propia (`zoneCaps`), que se vacía en cada `render3D()`. El borde superior se refuerza con una `polyline` de la entidad.
+* **Muestreo de alturas (`sampleGroundHeights`):** con terreno de ion se usa `sampleTerrainMostDetailed` sobre el proveedor activo; con el DEM propio se usa `terrainHeightAt` (la misma grilla que alimenta al proveedor, así las paredes coinciden con la malla). Guardas: un token por render (`render3DToken`) descarta respuestas viejas cuando el usuario cambia de lote o de vista.
+* **Encuadre (`flyToField3D`):** el destino anterior no dejaba el lote centrado (el borde sur quedaba fuera del canvas). Ahora la cámara se ubica sobre la esfera envolvente (media diagonal + espesor), al sur del centro, con `pitch −38°` y la distancia calculada para que el lote entre completo.
+* **Verificación (Chrome headless + CDP, `test_volume_3d.py`, lote sintético en las Sierras de Córdoba):** pared superior = terreno + espesor con **error 0,0 m** en los 8 vértices; base enterrada en todos; tapa conserva el rango de alturas de entrada (no se aplana); tapa visible y pickeable (tooltip); lote completo dentro del encuadre (16/16 puntos) y centrado; 0 errores de consola.
+* **Verificación con terreno de ion (`test_ion_3d.py`):** el volumen queda apoyado sobre el terreno de ion (diferencia 0,0 m), 2 ambientes dibujados, cámara 1.657 m, vuelta 3D→2D correcta, 0 errores.
+* **Pendiente de decisión:** hoy el terreno de ion tiene prioridad si existe `CESIUM_ION_TOKEN`; invertir la precedencia para usar siempre el DEM propio es una línea en `initCesium()`.
+
+### [2026-12-10 17:16] - Relieve 3D sin Cesium ion (DEM propio)
+* **Motivación:** la vista 3D usaba `createWorldTerrainAsync()` de Cesium ion; sin token el globo quedaba como elipsoide plano. Ahora el relieve también funciona sin cuentas ni API keys.
+* **Fuente:** tiles "Terrarium" del AWS Open Data (`elevation-tiles-prod`, SRTM/GMTED/NED), gratuitos y con `Access-Control-Allow-Origin: *`. Altura decodificada de RGB: `R*256 + G + B/256 - 32768`.
+* **Implementación (`templates/index.html`):** `Cesium.CustomHeightmapTerrainProvider` con grilla de 33×33 por tile y `WebMercatorTilingScheme`. Se cached tiles (128), se reutiliza el tile padre para niveles > 15 (el dataset llega a z15) y hay fallback a altura media + desactivación tras 6 fallos sin ningún éxito.
+* **Cámara:** `flyToField3D()` ahora suma la elevación del terreno (nivel 13) a la altura de vuelo, en lugar de volar a altura absoluta sobre el nivel del mar.
+* **UI:** se muestra la atribución `Terreno: AWS Terrain Tiles (SRTM/GMTED/NED)` sobre el visor; `drawBasemap()` ya no pisa la atribución en modo 3D.
+* **Precedencia:** si existe `CESIUM_ION_TOKEN`, se mantiene el terreno global de ion (mayor detalle); la malla DEM se usa cuando no hay token. Cambiar el orden es una línea en `initCesium()`.
+* **Verificación (Chrome headless + CDP, `test_terrain_3d.py`):** provider `dem` activo, `depthTestAgainstTerrain` en true, 60 tiles descargados sin fallos. Altura del globo renderizado 517,8 m vs 518,0 m decodificando el mismo PNG de forma independiente en Python; cámara 1.140 m sobre el suelo; 0 errores de consola.
+* **Bug corregido en la implementación:** se cerraba el `ImageBitmap` antes de leer `width`/`height`, lo que devolvía tiles en cero y desactivaba el terreno.
 
 ### [2026-11-30 10:45] - Preparación para Despliegue (Paso 8)
 * **Soporte MySQL:** Se modificó `database.py` para soportar `pymysql`. El sistema detecta automáticamente si las variables de entorno `MYSQL_*` están presentes y conmuta de SQLite a MySQL.
