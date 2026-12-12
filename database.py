@@ -727,6 +727,22 @@ def set_user_subscription(user_id: int, new_status: str):
     return updated > 0
 
 
+def delete_user(user_id: int):
+    """Elimina un usuario y sus datos asociados (lotes e historial). Retorna True si existía."""
+    ph = "%s" if (HAS_MYSQL and _parse_mysql_dsn()) else "?"
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(f"DELETE FROM reports_history WHERE user_id = {ph}", (user_id,))
+        cursor.execute(f"DELETE FROM parcels WHERE user_id = {ph}", (user_id,))
+        cursor.execute(f"DELETE FROM users WHERE id = {ph}", (user_id,))
+        deleted = cursor.rowcount
+        conn.commit()
+        return deleted > 0
+    finally:
+        conn.close()
+
+
 def verify_user_credentials(email: str, password: str):
     """
     Verifica las credenciales de un usuario y evalúa su vigencia de suscripción/trial.

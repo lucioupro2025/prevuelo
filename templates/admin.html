@@ -68,6 +68,8 @@
 
   .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
   .row-actions .btn { font-size: var(--text-micro); padding: 4px 8px; }
+  .row-actions .btn-danger { border-color: var(--red); color: var(--red); background: var(--paper-raised); }
+  .row-actions .btn-danger:hover { background: var(--red-wash); }
 
   .empty { color: var(--ink-3); font-style: italic; padding: 20px 0; }
 </style>
@@ -147,6 +149,9 @@
               <button class="btn btn-primary" data-act="pro">Pro</button>
               <button class="btn btn-ghost" data-act="trial">Trial 15d</button>
               <button class="btn btn-ghost" data-act="suspended">Suspender</button>
+              {% if u.id != current_admin_id %}
+              <button class="btn btn-danger" data-del="1">Eliminar</button>
+              {% endif %}
             </div>
           </td>
         </tr>
@@ -161,7 +166,7 @@
 </div>
 
 <script>
-  document.querySelectorAll('table.users .row-actions .btn').forEach(function (btn) {
+  document.querySelectorAll('table.users .row-actions .btn[data-act]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       const row = btn.closest('tr[data-uid]');
       const uid = row.getAttribute('data-uid');
@@ -181,6 +186,27 @@
             pill.setAttribute('data-s', act);
           } else {
             alert(d.message || 'Error al actualizar.');
+          }
+        })
+        .catch(() => alert('Error de red.'))
+        .finally(() => { btn.disabled = false; });
+    });
+  });
+
+  document.querySelectorAll('table.users .row-actions .btn[data-del]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const row = btn.closest('tr[data-uid]');
+      const uid = row.getAttribute('data-uid');
+      const email = (row.querySelector('.email')?.textContent || '').trim();
+      if (!confirm('¿Eliminar permanentemente a #' + uid + ' (' + email + ') y todos sus lotes? No se puede deshacer.')) return;
+      btn.disabled = true;
+      fetch('/api/admin/users/' + uid, { method: 'DELETE' })
+        .then(r => r.json())
+        .then(d => {
+          if (d.status === 'success') {
+            row.remove();
+          } else {
+            alert(d.message || 'Error al eliminar.');
           }
         })
         .catch(() => alert('Error de red.'))

@@ -1571,6 +1571,7 @@ def admin_view():
         "admin.html",
         user_name=user["full_name"],
         user_email=user["email"],
+        current_admin_id=user["id"],
         stats=stats,
         users=user_list,
     )
@@ -1621,6 +1622,23 @@ def admin_set_subscription(user_id):
     if not ok:
         return jsonify({"status": "error", "message": "Usuario no encontrado."}), 404
     return jsonify({"status": "success", "message": f"Usuario #{user_id} -> {new_status}"})
+
+
+@app.route("/api/admin/users/<int:user_id>", methods=["DELETE"])
+def admin_delete_user(user_id):
+    """Elimina un usuario no administrador y sus lotes/reportes."""
+    user, err = _require_admin()
+    if err:
+        return err
+    if user_id == user["id"] or database.is_admin(user_id):
+        return jsonify({"status": "error", "message": "No podés eliminar una cuenta de administrador."}), 400
+    try:
+        ok = database.delete_user(user_id)
+    except Exception as e:
+        return jsonify({"status": "error", "message": f"Error al eliminar: {e}"}), 500
+    if not ok:
+        return jsonify({"status": "error", "message": "Usuario no encontrado."}), 404
+    return jsonify({"status": "success", "message": f"Usuario #{user_id} eliminado."})
 
 
 # ----------------------------------------------------------------------
