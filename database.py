@@ -20,7 +20,9 @@ except Exception:
     HAS_MYSQL = False
 
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prevuelo.db")
+DB_PATH = os.environ.get("SQLITE_PATH", "").strip() or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "prevuelo.db"
+)
 
 
 # ----------------------------------------------------------------------
@@ -71,6 +73,9 @@ def get_db_connection():
             print(f"Aviso: no se pudo conectar a MySQL ({exc}); fallback a SQLite local.")
 
     # Fallback: SQLite local
+    db_dir = os.path.dirname(os.path.abspath(DB_PATH))
+    if db_dir:
+        os.makedirs(db_dir, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
