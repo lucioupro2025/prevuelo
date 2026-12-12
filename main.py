@@ -792,6 +792,9 @@ def api_stats():
     stats = database.get_user_aggregated_stats(user["id"])
     return jsonify({"status": "ok", "stats": stats})
 
+
+@app.route("/parcels")
+def parcels_view():
     """Catálogo de lotes del usuario."""
     user_id = session.get("user_id")
     if not user_id:
