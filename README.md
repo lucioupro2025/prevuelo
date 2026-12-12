@@ -1,59 +1,56 @@
-# Reporte Predictivo de Rentabilidad Agrícola
+# PreVuelo — Reporte Predictivo de Rentabilidad Agrícola
 
+Herramienta SaaS de análisis pre-aplicación para drones agrícolas: toma un **lote real en formato KML** (QGIS, WebODM, DJI Terra, Mavic 3M / Agras) y entrega, antes de mover un solo litro de caldo, la **superficie, el volumen necesario, el tiempo de labor, el costo operativo, el ahorro estimado, el ROI, el riesgo de deriva por viento y la configuración ideal de aplicación**.
 
+Incluye **visor 2D y visor 3D sobre relieve real (Cesium.js)**, catálogo de lotes guardados, dashboard acumulado de campaña, exportación **PDF / KML / GeoJSON** y backoffice de administración.
 
+> **Producción online:** [https://prevuelodrone.com](https://prevuelodrone.com) (VPS Hostinger + Easypanel).
 
-
-Herramienta de análisis pre-aplicación: toma un **lote real en formato KML** (QGIS, WebODM, DJI Terra, Mavic 3M) y entrega, antes de mover un solo litro de caldo, la **superficie, el volumen necesario, el tiempo de labor, el costo operativo, el ahorro estimado, el ROI, el riesgo de deriva por viento y la configuración ideal de aplicación**.
-
-El resultado se muestra en pantalla desde el primer segundo y puede descargarse como **informe PDF**.
-
-> **Demo online:** próximamente en hosting propio.
-
-> Cada visitante tiene una **sesión independiente**: puede cargar su propio KML y mover las variables sin afectar a los demás.
+> Cada usuario cuenta con su propia sesión, historial y catálogo privado de lotes.
 
 ---
 
 ## Índice
 
 1. [Qué hace](#1-qué-hace)
-2. [Interfaz](#2-interfaz)
+2. [Interfaz y sistema de diseño](#2-interfaz-y-sistema-de-diseño)
 3. [Métricas y fórmulas](#3-métricas-y-fórmulas)
 4. [Configuración ideal de aplicación](#4-configuración-ideal-de-aplicación)
-5. [Carga de lotes KML](#5-carga-de-lotes-kml)
-6. [API REST](#6-api-rest)
-7. [Estructura del proyecto](#7-estructura-del-proyecto)
-8. [Instalación y puesta en marcha](#8-instalación-y-puesta-en-marcha)
-9. [Problemas comunes](#9-problemas-comunes)
-10. [Documentación adicional](#10-documentación-adicional)
+5. [Visor 2D y 3D con relieve real](#5-visor-2d-y-3d-con-relieve-real)
+6. [Carga y exportación de lotes KML](#6-carga-y-exportación-de-lotes-kml)
+7. [API REST y rutas principales](#7-api-rest-y-rutas-principales)
+8. [Estructura del proyecto](#8-estructura-del-proyecto)
+9. [Instalación y despliegue](#9-instalación-y-despliegue)
+10. [Problemas comunes](#10-problemas-comunes)
+11. [Documentación adicional](#11-documentación-adicional)
 
 ---
 
 ## 1. Qué hace
 
-El flujo de trabajo es deliberadamente corto:
+El flujo de trabajo está pensado para tomar la decisión en campo en menos de 5 segundos:
 
-1. **Cargar el lote** — `test_mapa.kml` se analiza automáticamente al iniciar el servidor, o se sube cualquier otro KML.
-2. **Ver el mapa** — la geometría real del KML se dibuja sobre imagen satelital o callejero, con ambientes, obstáculos y punto base.
-3. **Ajustar variables** — viento, separación entre pasadas, velocidad de avance, precio por hectárea y ahorro de caldo, desde desplegables. El informe se recalcula solo.
-4. **Leer el reporte** — ROI, superficie, caldo total, costo operativo, ahorro y detalle por ambiente.
-5. **Descargar** — botón **Descargar PDF** con el resumen y la configuración recomendada.
-
-El cálculo se ejecuta en el servidor (`calcular_informe_predictivo()` en `main.py`) y se guarda en el estado privado de cada visitante, por lo que viaja en cada respuesta de `/api/report` y se mantiene sincronizado con la interfaz. Dos personas pueden usar la herramienta al mismo tiempo sin compartir lote ni variables.
+1. **Cargar el lote** — al iniciar se carga `test_mapa.kml` (o el último lote guardado del usuario) y podés importar cualquier otro `.kml` / `.xml`.
+2. **Ver el plano en 2D o 3D** — la geometría del KML se dibuja sobre mapa satelital/callejero en 2D o en **globo 3D con relieve de terreno**, volúmenes por ambiente, obstáculos y punto base.
+3. **Ajustar variables** — viento, separación entre pasadas, velocidad de avance, diámetro de gota, precio por hectárea y porcentaje de ahorro. El informe se recalcula en el acto.
+4. **Leer el veredicto y el reporte** — banda superior de veredicto (*Aplicar / Precaución / No aplicar*), costo y ahorro, configuración recomendada y detalle por ambiente.
+5. **Guardar y exportar** — tus lotes quedan guardados en **Mis lotes** (`/parcels`), suman en el **Dashboard de Campaña** (`/dashboard`) y podés descargar el **PDF** profesional o exportar el **KML / GeoJSON**.
 
 ---
 
-## 2. Interfaz
+## 2. Interfaz y sistema de diseño
 
-| Elemento | Ubicación | Contenido |
+La aplicación implementa el sistema de diseño **"Plano de campo"** ([design.md](design.md)), con fuentes auto-hospedadas (`Archivo` + `IBM Plex Mono`) y contraste medido:
+
+| Vista / Módulo | Ruta | Contenido |
 | :--- | :--- | :--- |
-| **Encabezado** | Parte superior | Nombre del reporte, carga de KML, lote de ejemplo y descarga de PDF |
-| **Mapa del lote** | Columna izquierda | Polígonos del KML sobre satélite/calles, obstáculos, punto base, escala y norte |
-| **Detalle por ambiente** | Debajo del mapa | Superficie, dosis, caldo y costo de cada ambiente |
-| **Retorno de inversión** | Columna derecha | ROI, superficie, caldo total, costo y ahorro estimado |
-| **Configuración ideal de aplicación** | Columna derecha | Altitud, velocidad, separación, caudal, pasadas, distancia, recargas, baterías y avisos |
-| **Detalle del cálculo** | Columna derecha | Dosis promedio, tiempo de labor, ancho de faja, ahorro, deriva, ambientes y obstáculos |
-| **Variables del cálculo** | Columna derecha | Desplegables de viento, separación y velocidad; campos de precio y ahorro |
+| **Landing pública** | `/landing` | Presentación del producto, beneficios y planes en USD |
+| **Ingreso y registro** | `/login`, `/register` | Acceso con email o teléfono y alta con **prueba gratuita de 15 días** |
+| **Mesa de trabajo** | `/` | Banda de veredicto + viento, visor 2D/3D, tabla de ambientes, KPIs, configuración ideal y variables |
+| **Mis lotes** | `/parcels` | Catálogo persistente de KMLs del usuario (cargar, renombrar, eliminar) |
+| **Dashboard de campaña** | `/dashboard` | Totales acumulados de hectáreas, litros, ahorro en USD y horas de vuelo |
+| **Planes** | `/plans` | Planes Mensual (`$10 USD/mes`) y Anual (`$99 USD/año`) |
+| **Backoffice Admin** | `/admin` | Métricas globales, listado de clientes con enlace a WhatsApp y gestión de suscripción/eliminación |
 
 Valores del lote por defecto (`test_mapa.kml`):
 
@@ -86,19 +83,15 @@ Todas las métricas se calculan en `calcular_informe_predictivo()` (`main.py`).
 | Ahorro de caldo | `savings_liters` | `caldo total × % de ahorro` |
 | Ahorro económico | `cost_savings_usd` | `ahorro de caldo × (precio / dosis promedio)` |
 | ROI | `roi_percent` | `ahorro económico / costo operativo × 100` |
-| Deriva por viento | `drift_estimate_percent` | `clamp(viento × 5, 5, 30)` |
+| Deriva por viento | `drift_estimate_percent` | Estimación según velocidad del viento y diámetro de gota |
 | Ambientes | `zone_count` | Cantidad de polígonos con dosis |
 | Obstáculos | `obstacle_count` | Árboles y postes detectados |
-
-El caldo total **no** usa una dosis única: suma el volumen de cada ambiente según su propia prescripción. Por eso `test_mapa.kml` da 617,2 L y no 493,9 L.
-
-**Nota sobre el ROI:** con los valores por defecto el ahorro es un porcentaje fijo del costo (15 %), por lo que el ROI resultante también es 15 %. Los parámetros se editan desde la interfaz y el cálculo se actualiza automáticamente.
 
 ---
 
 ## 4. Configuración ideal de aplicación
 
-El backend devuelve el bloque `report.recommended` con una recomendación operativa derivada del viento, la dosis promedio y la geometría del lote:
+El backend devuelve el bloque `report.recommended` con una recomendación operativa derivada del viento, la dosis promedio, el diámetro de gota y la geometría del lote:
 
 | Campo | Descripción |
 | :--- | :--- |
@@ -114,14 +107,23 @@ El backend devuelve el bloque `report.recommended` con una recomendación operat
 | `wind_label` | Texto legible del estado del viento |
 | `notes` | Avisos operativos (deriva, recargas, dosis variable, caudal) |
 
-La tarjeta se actualiza junto con el resto del informe y también se incluye en el PDF.
+---
+
+## 5. Visor 2D y 3D con relieve real
+
+Desde la barra del mapa podés alternar al instante entre **Vista 2D** y **Vista 3D (Globo)**:
+
+* **Relieve real sin cuenta ni API key:** por defecto usa tiles de elevación *Terrarium* de AWS Open Data (`SRTM/GMTED/NED`) decodificados en un `CustomHeightmapTerrainProvider` propio en Cesium.js 1.119.
+* **Soporte opcional de Cesium ion:** si se define `CESIUM_ION_TOKEN` en el entorno, activa `createWorldTerrainAsync()`.
+* **Ambientes como volúmenes 3D:** cada ambiente se dibuja como un prisma con tapa inclinada siguiendo la pendiente del terreno y paredes laterales ancladas al relieve, con tooltip interactivo al pasar/clicar.
+* **Obstáculos y Home Point:** los árboles/postes declarados en el KML se apoyan sobre el terreno (`RELATIVE_TO_GROUND`) y la cámara encuadra el lote completo automáticamente (`flyToField3D`).
 
 ---
 
-## 5. Carga de lotes KML
+## 6. Carga y exportación de lotes KML
 
 - **Formatos aceptados:** `.kml` y `.xml` (hasta 15 MB).
-- **Lote por defecto:** `test_mapa.kml` se carga automáticamente al arrancar `main.py`.
+- **Lote por defecto:** `test_mapa.kml` (o el último lote del usuario en la base de datos).
 - **Recarga:** botón **Lote de ejemplo** → `POST /api/load_default_kml`.
 - **Carga manual:** botón **Cargar KML** → `POST /api/import_kml` (multipart, campo `kml_file`).
 
@@ -133,180 +135,142 @@ La tarjeta se actualiza junto con el resto del informe y también se incluye en 
 | `description` | Descripción del lote |
 | `hectares` | Superficie calculada con Shapely |
 | `width` / `height` | Dimensiones del lote en metros |
-| `zones` | Ambientes con dosis, ancho de faja, color y coordenadas locales |
+| `zones` | Ambientes con dosis, ancho de faja, color y coordenadas locales y GPS |
 | `obstacles` | Árboles y postes con radio y altura |
 | `home_point` | Punto base declarado en el KML |
-| `gps_bounds` | Límites geográficos del lote (se usan para el mapa satelital) |
+| `gps_bounds` | Límites geográficos del lote |
 | `overlays` | Imágenes superpuestas del KML (si existen) |
-
-Cada ambiente puede declarar `target_dose_l_ha` (o `dosis_l_ha`, `dosis`, `rate`, `target_dose`, `dose`) y `effective_swath_width`. El informe respeta la dosis de cada ambiente.
 
 ---
 
-## 6. API REST
+## 7. API REST y rutas principales
 
 | Endpoint | Método | Descripción |
 | :--- | :--- | :--- |
-| `/` | `GET` | Sirve la interfaz web. |
-| `/api/report` | `GET` | Informe actual: lote, parámetros y métricas. |
-| `/api/status` | `GET` | Alias de compatibilidad de `/api/report`. |
-| `/api/import_kml` | `POST` | Importa un KML (multipart `kml_file`) y devuelve el informe. |
-| `/api/load_default_kml` | `POST` | Recarga `test_mapa.kml` y devuelve el informe. |
-| `/api/report/config` | `POST` | Actualiza variables y recalcula el informe (JSON). |
-| `/api/report_pdf` | `GET` | Genera y descarga el informe PDF del lote actual. |
+| `/landing`, `/plans` | `GET` | Páginas públicas de producto y precios |
+| `/login`, `/register`, `/logout` | `GET`, `POST` | Autenticación y alta con prueba gratuita de 15 días |
+| `/` | `GET` | Interfaz principal del operador (requiere sesión) |
+| `/parcels` | `GET` | Catálogo visual *Mis lotes* |
+| `/dashboard` | `GET` | Dashboard acumulado de campaña |
+| `/admin` | `GET` | Panel de administración (solo `is_admin=1`) |
+| `/api/health` | `GET` | Health check público para monitoreo |
+| `/api/report`, `/api/status` | `GET` | Informe actual: lote, parámetros y métricas |
+| `/api/import_kml` | `POST` | Importa y persiste un KML (multipart `kml_file`) |
+| `/api/load_default_kml` | `POST` | Recarga `test_mapa.kml` |
+| `/api/report/config` | `POST` | Actualiza variables y recalcula el informe (JSON) |
+| `/api/report_pdf` | `GET` | Genera y descarga el informe PDF A4 |
+| `/api/stats` | `GET` | Métricas acumuladas del usuario |
+| `/api/parcels`, `/api/catalog` | `GET` | Listado y catálogo con enlaces KML/GeoJSON/historial |
+| `/api/parcels/<id>/kml`, `/geojson`, `/data` | `GET` | Exportación del lote para visores externos (ej. KMLEarthPro) |
+| `/api/admin/stats` | `GET` | Métricas globales del SaaS (admin) |
+| `/api/admin/users/<id>/subscription` | `POST` | Cambia el plan del usuario (admin) |
+| `/api/admin/users/<id>` | `DELETE` | Elimina un usuario no-admin y sus datos (admin) |
 
-Todos los ejemplos usan `localhost:8080` para desarrollo local.
-
-### Ejemplo: consumir el informe
-
-```bash
-curl http://localhost:8080/api/report
-```
-
-```json
-{
-  "source_file": "test_mapa.kml",
-  "report": {
-    "hectares": 30.87,
-    "target_dose": 19.99,
-    "total_liters": 617.2,
-    "application_time_hours": 1.82,
-    "swath_width": 8.0,
-    "cost_total_usd": 6174.0,
-    "savings_liters": 92.6,
-    "cost_savings_usd": 926.1,
-    "roi_percent": 15.0,
-    "drift_estimate_percent": 20.0,
-    "zone_count": 2,
-    "obstacle_count": 2,
-    "recommended": {
-      "altitude_m": 3.0,
-      "speed_m_s": 6.5,
-      "swath_width_m": 8.0,
-      "flow_rate_l_min": 6.2,
-      "passes": 64,
-      "distance_km": 42.6,
-      "tank_refills": 16,
-      "battery_cycles": 10,
-      "wind_status": "optimo",
-      "wind_label": "Optimo para aplicar"
-    }
-  }
-}
-```
-
-### Ejemplo: cambiar variables y recalcular
-
-```bash
-curl -X POST http://localhost:8080/api/report/config \
-  -H "Content-Type: application/json" \
-  -d "{\"wind_speed\": 7, \"swath_width\": 10, \"application_speed\": 5.5, \"price_per_hectare\": 250, \"savings_percent\": 20}"
-```
+Variables ajustables en `POST /api/report/config`:
 
 | Variable | Rango |
 | :--- | :--- |
 | `wind_speed` | 0 a 15 m/s |
 | `swath_width` | 4 a 14 m |
 | `application_speed` | 0,5 a 20 m/s |
+| `droplet_diameter` | 100 a 600 micrones |
 | `price_per_hectare` | Mayor a 0 |
 | `savings_percent` | 0 a 100 |
 
-### Ejemplo: subir un KML
-
-```bash
-curl -X POST -F "kml_file=@mi_lote.kml" http://localhost:8080/api/import_kml
-```
-
 ---
 
-## 7. Estructura del proyecto
+## 8. Estructura del proyecto
 
 ```
 prevuelo/
-├── main.py                  # Servidor Flask, sesiones, cálculo del informe y PDF
-├── requirements.txt         # Dependencias de producción
-├── README.md                # Este documento
-├── Que es esto.md           # Descripción para operadores
-├── test_mapa.kml            # Lote real por defecto (San Luis)
-├── templates/
-│   └── index.html           # Interfaz: mapa, KPIs, configuración ideal y variables
+├── main.py                    # Servidor Flask, rutas, cálculo del informe y PDF
+├── database.py                # Persistencia SQLite (SQLITE_PATH) / MySQL, usuarios y lotes
+├── observability.py           # Logs JSON estructurados y envío opcional OTLP
+├── Dockerfile                 # Imagen Python 3.11 + Gunicorn (-w 1 --threads 4)
+├── .dockerignore              # Exclusiones del build de Docker
+├── .env.example               # Plantilla de variables de entorno
+├── requirements.txt           # Dependencias de producción
+├── design.md                  # Especificación del sistema de diseño "Plano de campo"
+├── BITACORA_DESARROLLO.md     # Registro cronológico del desarrollo
+├── MONETIZACION.md            # Reglas de prueba gratuita y planes
+├── Que es esto.md             # Descripción no técnica para operadores
+├── test_mapa.kml              # Lote de ejemplo por defecto (San Luis)
+├── core/
+│   └── kml_parser.py          # Parseo y proyección de KML (Shapely)
 ├── static/
-│   └── logo-prevuelo.png    # Logo de la aplicación
-└── core/
-    └── kml_parser.py        # Parseo y proyección de KML (Shapely)
+│   ├── tokens.css             # Tokens OKLCH, tipografía y canvas
+│   ├── app.css                # Componentes y responsive
+│   ├── fonts.css              # Fuentes auto-hospedadas
+│   └── fonts/                 # Archivo + IBM Plex Mono (woff2 + ttf para PDF)
+└── templates/
+    ├── base.html              # Layout base
+    ├── landing.html           # Landing pública
+    ├── login.html             # Login y registro
+    ├── index.html             # Mesa de trabajo + visor 2D/3D (Cesium.js)
+    ├── parcels.html           # Catálogo Mis lotes
+    ├── dashboard.html         # Dashboard de campaña
+    ├── plans.html             # Planes
+    └── admin.html             # Backoffice administrativo
 ```
 
 ### Tecnologías
 
-- **Backend:** Python 3.10+, Flask, Flask-CORS.
-- **Servidor WSGI:** Gunicorn (despliegue en Render.com).
+- **Backend:** Python 3.11+, Flask, Flask-CORS, Gunicorn (`-w 1 --threads 4`).
+- **Base de datos:** SQLite (persistente vía `SQLITE_PATH` en volumen Docker) con base multi-motor preparada en `database.py`.
 - **Geometría:** Shapely (proyección WGS84 → metros y cálculo de superficies).
-- **Reportes:** ReportLab + Pillow (PDF A4).
-- **Frontend:** HTML5, CSS3 y JavaScript sin dependencias; mapa en canvas con tiles de Esri/OpenStreetMap.
+- **Reportes:** ReportLab + Pillow (PDF A4 con fuentes embebidas).
+- **Frontend:** HTML5, CSS3 ("Plano de campo"), Canvas 2D y **Cesium.js 1.119** con DEM de AWS Terrain Tiles.
 
 ---
 
-## 8. Instalación y puesta en marcha
+## 9. Instalación y despliegue
 
-### 1. Requisitos
+### Desarrollo local
 
-- Python 3.10 o superior.
-- Las dependencias de `requirements.txt` (`flask`, `flask-cors`, `shapely`, `reportlab`, `pillow` y `gunicorn`).
+1. Instalar dependencias:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Copiar `.env.example` a `.env` (para SQLite local podés dejar vacías las variables `MYSQL_*`).
+3. Ejecutar:
+   ```bash
+   python main.py
+   ```
+4. Abrir `http://localhost:8080`.
 
-### 2. Instalar dependencias
+### Producción con Docker / Easypanel (VPS Hostinger)
 
-```bash
-pip install -r requirements.txt
-```
+El repositorio incluye `Dockerfile` listo para desplegar en Easypanel:
 
-### 3. Ejecutar
-
-```bash
-python main.py
-```
-
-### 4. Abrir en el navegador
-
-```
-http://localhost:8080
-```
-
-Al iniciar, el servidor carga `test_mapa.kml` y calcula el informe automáticamente, por lo que la pantalla ya muestra el mapa y los KPIs sin necesidad de subir ningún archivo.
-
-> El servidor corre con `DEBUG = False` y escucha en `0.0.0.0`. El puerto se toma de la variable de entorno `PORT` (por defecto `8080`). Para desarrollo local podés cambiar `DEBUG = True` en `main.py` si querés recarga automática; los cambios en `templates/index.html` solo requieren refrescar el navegador.
-
-### 5. Despliegue
-
-La aplicación es compatible con cualquier plataforma que soporte Python + Gunicorn (Railway, Fly.io, VPS propio, etc.):
-
-| Campo | Valor |
-| :--- | :--- |
-| **Runtime** | Python 3 |
-| **Build Command** | `pip install -r requirements.txt` |
-| **Start Command** | `gunicorn main:app --bind 0.0.0.0:$PORT` |
-
-Configurá la variable de entorno `PORT` según tu proveedor. La base de datos SQLite (`prevuelo.db`) se crea automáticamente en el directorio de trabajo.
+* **Puerto:** `8080`
+* **Comando de arranque:** `gunicorn -w 1 --threads 4 --timeout 120 -b 0.0.0.0:8080 main:app` *(1 proceso con hilos para compartir `_SESSIONS` en memoria)*
+* **Volumen persistente recomendado:** montar un volumen en `/app/data` (coincide con `SQLITE_PATH=/app/data/prevuelo.db`)
+* **Variables de entorno recomendadas:**
+  * `SECRET_KEY`: clave aleatoria larga para sesiones
+  * `SQLITE_PATH`: `/app/data/prevuelo.db`
+  * `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME`: crea o promueve automáticamente la cuenta administradora al iniciar
+  * `CESIUM_ION_TOKEN` *(opcional)*: terreno de Cesium ion en lugar del DEM abierto
+  * `OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_EXPORTER_OTLP_HEADERS` *(opcional)*: telemetría OTLP
 
 ---
 
-## 9. Problemas comunes
+## 10. Problemas comunes
 
 | Síntoma | Causa probable | Solución |
 | :--- | :--- | :--- |
 | No veo los cambios en la interfaz | Caché del navegador | `Ctrl + Shift + R` (o `Ctrl + F5`). |
-| El mapa no muestra imagen satelital | Sin conexión a internet o tiles bloqueados | Cambiar el fondo a **Calles** o **Sin fondo**; los polígonos se siguen dibujando. |
+| El mapa 2D/3D no muestra imagen satelital | Sin conexión o tiles bloqueados | En 2D cambiar fondo a **Calles** o **Sin fondo**; el 3D requiere conexión para el globo y relieve. |
 | `POST /api/import_kml` devuelve 400 | El KML no contiene polígonos válidos | Verificar que el archivo tenga `Polygon` y coordenadas WGS84. |
-| `GET /api/report_pdf` devuelve 400 | No hay informe calculado | Cargar un KML (o recargar el lote de ejemplo) primero. |
-| El puerto 8080 está ocupado | Proceso anterior activo | `netstat -ano | findstr :8080` y cerrar el PID con `taskkill /F /PID <pid>`. |
-| Error al importar `reportlab` / `shapely` | Dependencias faltantes | `pip install -r requirements.txt`. |
-| La demo online tarda en abrir | El plan gratuito duerme el servidor tras ~15 min | Esperar ~30 s; despierta automáticamente. |
-| Otro usuario cambió mis variables | No aplica: cada visitante tiene sesión propia | Si volviste a abrir el navegador, se creó una sesión nueva con el lote de ejemplo. |
+| El puerto 8080 está ocupado en local | Proceso anterior activo | `netstat -ano | findstr :8080` y cerrar el PID. |
+| Se pierden usuarios tras re-desplegar en Docker | Falta volumen persistente | Montar volumen en `/app/data` y mantener `SQLITE_PATH=/app/data/prevuelo.db`. |
+| Error `502` en Easypanel | Puerto del dominio mal configurado | Verificar en *Dominios* que apunte al puerto **`8080`**. |
 
 ---
 
-## 10. Documentación adicional
+## 11. Documentación adicional
 
-- **[Que es esto.md](Que%20es%20esto.md)** — descripción del proyecto para operadores.
+- **[Que es esto.md](Que%20es%20esto.md)** — descripción simple del proyecto para operadores.
+- **[BITACORA_DESARROLLO.md](BITACORA_DESARROLLO.md)** — registro de avances y decisiones técnicas.
 
 ---
 

@@ -5,11 +5,11 @@ Este documento registra en tiempo real el progreso de desarrollo, las decisiones
 ---
 
 ## 📌 Estado Actual del Proyecto
-* **Fase:** Etapas 2, 3 y primer bloque de Etapa 4 (Dashboard de Campaña) implementados y verificados. **Etapa 2 cerrada:** despliegue preparado (soporte MySQL/MariaDB + carga `.env`). **Etapa 3 cerrada:** visor 3D con Cesium.js (globo, polígonos extrudidos, obstáculos 3D, cámara automática, toggle 2D/3D). **Etapa 4 en curso:** agregado de métricas planas en `reports_history`, endpoint `/api/stats` y vista de Dashboard (`templates/dashboard.html`) con resumen acumulado de hectáreas, litros, ahorro y tiempo de vuelo. Siguiente: sistema de roles y equipos.
+* **Fase:** Despliegue en producción completado (`https://prevuelodrone.com` en VPS Hostinger + Easypanel). Etapas 1, 1.5, 2, 3 y primer bloque de Etapa 4 (Dashboard de Campaña) implementados y verificados. Siguiente: **Paso 16** (sistema de roles y equipos).
 * **Fecha de inicio:** 2026-11-29
-* **Última actualización:** 2026-12-10 18:02
-* **Entorno actual:** Localhost (`http://localhost:8080`). Verificaciones adicionales en entorno de test.
-* **Motor de BD actual:** SQLite local (`prevuelo.db`) con soporte multi-motor para MySQL / MariaDB (Hostinger).
+* **Última actualización:** 2026-12-12 15:32
+* **Entorno actual:** Producción en `https://prevuelodrone.com` (VPS Hostinger KVM 1 + Easypanel + SSL) y local en `http://localhost:8080`.
+* **Motor de BD actual:** SQLite persistente (`/app/data/prevuelo.db` en volumen Docker `prevuelo-data` en producción; `prevuelo.db` en local), con soporte parcial preparado para MySQL / MariaDB.
 * **Sistema de diseño:** `design.md` (estado **aplicado**) + `static/tokens.css` + `static/fonts.css` + `static/fonts/` + `static/app.css` + `templates/base.html`.
 * **Regla de trabajo:** todo se prueba primero en local; nada se da por hecho sin verificación visual y de accesibilidad.
 
@@ -63,6 +63,17 @@ Este documento registra en tiempo real el progreso de desarrollo, las decisiones
 ---
 
 ## 📝 Registro de Avances y Decisiones
+
+### [2026-12-12 15:25] - Despliegue en Producción (`prevuelodrone.com`) y Mejoras de Backoffice
+* **Infraestructura y dominio:** Se registró `prevuelodrone.com` en Hostinger, se apuntó el registro DNS `A @` a la IP del VPS KVM 1 (`212.85.12.233`) y se desplegó en **Easypanel** (puerto `8080`, certificado HTTPS automático).
+* **Contenedor (`Dockerfile` + `.dockerignore`):** Imagen `python:3.11-slim` ejecutando `gunicorn -w 1 --threads 4 --timeout 120 -b 0.0.0.0:8080 main:app` (1 worker con hilos para compartir `_SESSIONS` en memoria).
+* **Persistencia SQLite (`database.py`):** Se agregó soporte de variable `SQLITE_PATH` (`/app/data/prevuelo.db` en Docker) con creación automática de la carpeta padre, montada sobre el volumen persistente `prevuelo-data` en Easypanel. *(Nota: si en el futuro se migra a MySQL/MariaDB, quedan pendientes convertir placeholders `?` a `%s` en las consultas de `parcels` y unificar el bloque `reports_history` en `init_db()`).*
+* **Corrección de ruta `/parcels` (`main.py`):** Se restauró el decorador `@app.route("/parcels")` y `def parcels_view():` que faltaba debajo de `/api/stats` y provocaba `404` al entrar a *Mis lotes*.
+* **Bootstrap de administrador (`database.py`, `main.py`):** Se agregó `ensure_admin_user()` para crear o promover automáticamente al dueño mediante las variables de entorno `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` y `ADMIN_PHONE`.
+* **Eliminación de clientes en `/admin`:** Se agregó `database.delete_user()`, el endpoint `DELETE /api/admin/users/<id>` (protegido contra borrado de cuentas admin) y el botón **Eliminar** con confirmación en `templates/admin.html`.
+* **Legibilidad móvil (`static/app.css`, `templates/index.html`):** En `≤ 640 px` se aumentaron tamaños y contraste (`--ink-2`) en *Configuración de aplicación* (`.spec`), *Detalle del cálculo* (`.metric-row`), notas, ayudas, tabla apilada, selectores del mapa y campos de formulario (`16 px` para evitar auto-zoom en iOS). Verificado en Chrome headless a `390 px` y `320 px` (`0` overflow).
+* **Precios en USD:** Se actualizaron los planes a `$10 USD/mes` y `$99 USD/año` (18 % descuento) en `landing.html`, `plans.html` y `MONETIZACION.md`.
+* **Verificación:** `py_compile` + test client de Flask en `/api/health`, `/parcels`, `/dashboard`, bootstrap admin y `DELETE /api/admin/users/<id>` → OK; `https://prevuelodrone.com` online con HTTPS.
 
 ### [2026-12-10 18:02] - Ambientes 3D como volumen (extrusión con paredes)
 * **Motivación:** los ambientes se dibujaban como una mancha plana pegada al terreno (`entity.polygon` + `CLAMP_TO_GROUND`). En un lote con pendiente no se leían como superficie de aplicación y el borde se perdía contra el relieve.
@@ -282,8 +293,8 @@ Este documento registra en tiempo real el progreso de desarrollo, las decisiones
 
 ## ⏭️ Próxima Acción Inmediata al Retomar
 
-1. Hacer commit de todo lo verificado (despliegue + visor 3D + Dashboard de campaña + mejoras visuales 3D).
-2. Despliegue efectivo en Hostinger: definir `SECRET_KEY`, credenciales MySQL y, opcionalmente, `CESIUM_ION_TOKEN` y `OTEL_EXPORTER_OTLP_ENDPOINT`.
-3. Iniciar **Paso 16 (Etapa 4)**: Sistema de roles y compartición de misiones entre usuarios dentro de una organización/empresa.
+1. En Easypanel, completar la implementación final con `ADMIN_EMAIL` / `ADMIN_PASSWORD` en **Entorno** y verificar `/parcels` y el botón **Eliminar** en `/admin`.
+2. *(Opcional)* Redirigir `www.prevuelodrone.com` -> `prevuelodrone.com` en Easypanel.
+3. Iniciar **Paso 16 (Etapa 4)**: Sistema de roles (`Administrador`, `Agrónomo`, `Piloto`) y compartición de misiones entre usuarios dentro de una organización/empresa.
 
-> **Si se corta acá:** Etapas 1, 1.5, 2, 3 y la primera parte de la Etapa 4 (Dashboard) están completas y verificadas. La plataforma cuenta con persistencia de lotes por usuario, exportación GeoJSON/KML/PDF, visor 3D con Cesium.js (relieve real opcional vía token ion, obstáculos apoyados en terreno) y un panel de campaña acumulado.
+> **Si se corta acá:** La app está desplegada en producción en `https://prevuelodrone.com` sobre Hostinger VPS + Easypanel con volumen persistente `/app/data`, visor 3D con DEM propio + volúmenes por ambiente, catálogo `/parcels`, dashboard `/dashboard`, exportación KML/GeoJSON/PDF y backoffice `/admin` con bootstrap por env y eliminación de usuarios.

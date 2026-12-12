@@ -173,6 +173,19 @@
 
   @media (max-width: 640px) {
     .map-plot { height: clamp(300px, 52vh, 420px); }
+    .map-tools { width: 100%; }
+    .map-tools select {
+      flex: 1 1 auto;
+      height: 44px;
+      font-size: 15px;
+    }
+    .legend-item { font-size: 14px; color: var(--ink); }
+    .notes { font-size: 14px; color: var(--ink-2); line-height: 1.55; }
+    .notes li { margin-bottom: 6px; }
+    .map-tooltip { font-size: 14px; }
+    .map-tooltip strong { font-size: 15px; }
+    .cost-label { font-size: 13px; color: var(--ink-2); }
+    .cost-value small { font-size: 13px; color: var(--ink-2); }
   }
 
   /* Visor 3D Cesium */
