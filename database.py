@@ -586,6 +586,46 @@ def create_user(email: str, password: str, full_name: str, phone: str, role: str
         conn.close()
 
 
+def ensure_admin_user(email: str, password: str, full_name: str = "Administrador", phone: str = ""):
+    """Crea o promueve un usuario administrador activo a partir de variables de entorno."""
+    email = (email or "").strip().lower()
+    if not email or not password:
+        return None
+
+    from werkzeug.security import generate_password_hash
+
+    password_hash = generate_password_hash(password)
+    ph = "%s" if (HAS_MYSQL and _parse_mysql_dsn()) else "?"
+    existing = get_user_by_email(email)
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        if existing:
+            uid = _row_value(existing, "id", 0)
+            cursor.execute(
+                f"UPDATE users SET password_hash = {ph}, is_admin = 1, subscription_status = 'active' WHERE id = {ph}",
+                (password_hash, uid),
+            )
+            conn.commit()
+            return uid
+
+        clean_phone = (phone or "").strip() or None
+        if clean_phone and get_user_by_phone(clean_phone):
+            clean_phone = None
+
+        cursor.execute(
+            f"""INSERT INTO users
+               (email, password_hash, full_name, phone, role, subscription_status, trial_ends_at, is_admin)
+               VALUES ({ph}, {ph}, {ph}, {ph}, 'empresa', 'active', NULL, 1)""",
+            (email, password_hash, (full_name or "Administrador").strip(), clean_phone),
+        )
+        conn.commit()
+        return cursor.lastrowid
+    finally:
+        conn.close()
+
+
 def _normalize_phone(phone: str) -> str:
     """Deja solo dígitos y un '+' inicial para comparar teléfonos."""
     phone = (phone or "").strip()

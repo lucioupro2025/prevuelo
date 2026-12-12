@@ -56,6 +56,15 @@ def _load_env():
 _load_env()
 # Inicializar base de datos (usará MySQL si viene configurado, SQLite en otro caso)
 database.init_db()
+_admin_email = os.environ.get("ADMIN_EMAIL", "").strip()
+_admin_password = os.environ.get("ADMIN_PASSWORD", "").strip()
+if _admin_email and _admin_password:
+    database.ensure_admin_user(
+        _admin_email,
+        _admin_password,
+        os.environ.get("ADMIN_NAME", "Administrador"),
+        os.environ.get("ADMIN_PHONE", ""),
+    )
 
 # Fuentes del tema "Plano de campo" para ReportLab (los TTF se generan desde
 # los woff2 auto-hospedados; si falta alguno se cae a Helvetica/Courier).
