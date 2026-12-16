@@ -49,7 +49,7 @@ La aplicación implementa el sistema de diseño **"Plano de campo"** ([design.md
 | **Mesa de trabajo** | `/` | Banda de veredicto + viento, visor 2D/3D, tabla de ambientes, KPIs, configuración ideal y variables |
 | **Mis lotes** | `/parcels` | Catálogo persistente de KMLs del usuario (cargar, renombrar, eliminar) |
 | **Dashboard de campaña** | `/dashboard` | Totales acumulados de hectáreas, litros, ahorro en USD y horas de vuelo |
-| **Planes** | `/plans` | Planes Mensual (`$10 USD/mes`) y Anual (`$99 USD/año`) |
+| **Planes** | `/plans` | Planes Mensual (`$15 USD/mes`) y Anual (`$150 USD/año`) |
 | **Backoffice Admin** | `/admin` | Métricas globales, listado de clientes con enlace a WhatsApp y gestión de suscripción/eliminación |
 
 Valores del lote por defecto (`test_mapa.kml`):

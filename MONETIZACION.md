@@ -8,8 +8,8 @@ Este documento define el ciclo de vida de suscripción de los usuarios, desde el
 
 | Plan | Precio | Facturación |
 |------|--------|-------------|
-| **Mensual** | **$10 USD** | Mes a mes |
-| **Anual** | **$99 USD** | Pago único anual (18% descuento vs mensual) |
+| **Mensual** | **$15 USD** | Mes a mes |
+| **Anual** | **$150 USD** | Pago único anual (17% descuento vs mensual) |
 
 ---
 
