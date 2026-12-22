@@ -1411,10 +1411,78 @@
       });
     }
 
-    /* Texto de atribución del visor 3D cuando el relieve es propio */
+    /* Texto de atribución del visor 3D según terreno e imagen activa */
     function terrainAttribution() {
-      return "Terreno: AWS Terrain Tiles (SRTM/GMTED/NED) · Imágenes: " +
-        (window.CESIUM_ION_TOKEN ? "Cesium ion" : "OpenStreetMap");
+      var imgLabel = basemapMode === "streets"
+        ? "OpenStreetMap"
+        : (basemapMode === "none"
+          ? ""
+          : (window.CESIUM_ION_TOKEN ? "Cesium ion" : "Esri World Imagery"));
+      var hasDem = window.__prevuelo3d && window.__prevuelo3d.terrain === "dem";
+      if (hasDem) {
+        return "Terreno: AWS Terrain Tiles (SRTM/GMTED/NED)" +
+          (imgLabel ? " · Imágenes: " + imgLabel : "");
+      }
+      return imgLabel ? "Imágenes: " + imgLabel : "";
+    }
+
+    function update3DAttribution() {
+      var note = $("map-attribution");
+      if (!note || viewMode !== "3d") return;
+      var text = terrainAttribution();
+      if (text) {
+        note.textContent = text;
+        note.hidden = false;
+      } else {
+        note.hidden = true;
+      }
+    }
+
+    function applyCesiumBasemap(C) {
+      if (!cesiumViewer || !C) return;
+      cesiumViewer.imageryLayers.removeAll(true);
+      if (window.__prevuelo3d) window.__prevuelo3d.basemap = basemapMode;
+      if (basemapMode === "none") {
+        update3DAttribution();
+        return;
+      }
+      if (basemapMode === "streets") {
+        cesiumViewer.imageryLayers.addImageryProvider(
+          new C.OpenStreetMapImageryProvider({ url: "https://tile.openstreetmap.org/" })
+        );
+        update3DAttribution();
+        return;
+      }
+      /* Modo satélite: usa Cesium ion si hay token, o Esri World Imagery gratis sin token */
+      if (window.CESIUM_ION_TOKEN && C.createWorldImageryAsync) {
+        C.createWorldImageryAsync().then(function (provider) {
+          if (cesiumViewer && basemapMode === "satellite") {
+            cesiumViewer.imageryLayers.removeAll(true);
+            cesiumViewer.imageryLayers.addImageryProvider(provider);
+            update3DAttribution();
+          }
+        }).catch(function () {
+          if (cesiumViewer && basemapMode === "satellite") {
+            cesiumViewer.imageryLayers.addImageryProvider(
+              new C.UrlTemplateImageryProvider({
+                url: TILE_SOURCES.satellite,
+                maximumLevel: 19,
+                credit: ATTRIBUTION.satellite
+              })
+            );
+            update3DAttribution();
+          }
+        });
+      } else {
+        cesiumViewer.imageryLayers.addImageryProvider(
+          new C.UrlTemplateImageryProvider({
+            url: TILE_SOURCES.satellite,
+            maximumLevel: 19,
+            credit: ATTRIBUTION.satellite
+          })
+        );
+        update3DAttribution();
+      }
     }
 
     /* Activa la malla DEM propia. Devuelve false si Cesium no la soporta. */
@@ -1426,11 +1494,7 @@
         cesiumViewer.terrainProvider = createTerrainProvider(C);
         cesiumViewer.scene.globe.depthTestAgainstTerrain = true;
         window.__prevuelo3d.terrain = "dem";
-        var note = $("map-attribution");
-        if (note && viewMode === "3d") {
-          note.textContent = terrainAttribution();
-          note.hidden = false;
-        }
+        update3DAttribution();
         return true;
       } catch (e) {
         window.__prevuelo3d.terrain = "ellipsoid";
@@ -1450,6 +1514,7 @@
         }
         var options = {
           baseLayerPicker: false,
+          baseLayer: false,
           geocoder: false,
           homeButton: false,
           sceneModePicker: false,
@@ -1461,22 +1526,12 @@
           selectionIndicator: false,
           shouldAnimate: false
         };
-        if (!window.CESIUM_ION_TOKEN) {
-          /* Sin token de Cesium ion: desactivar la capa base por defecto
-           * (usaría Bing y fallaría) y agregar OSM manualmente más abajo. */
-          options.baseLayer = false;
-        }
         cesiumViewer = new C.Viewer("cesium-container", options);
         cesiumViewer.cesiumWidget.creditContainer.style.display = "none";
         cesiumViewer.scene.globe.depthTestAgainstTerrain = false;
         /* Hook de depuración (permite inspeccionar el visor desde la consola) */
         window.__prevuelo3d = { viewer: cesiumViewer, entities: 0, heightAt: terrainHeightAt };
-        /* Capa de imágenes OpenStreetMap cuando no hay token de ion */
-        if (!window.CESIUM_ION_TOKEN) {
-          cesiumViewer.imageryLayers.addImageryProvider(
-            new C.OpenStreetMapImageryProvider({ url: "https://tile.openstreetmap.org/" })
-          );
-        }
+        applyCesiumBasemap(C);
         /* Fondo de papel mientras cargan los tiles */
         cesiumViewer.scene.globe.baseColor = C.Color.fromCssColorString(MAP.bg);
         /* Tooltip 3D en tiempo real: sigue el terreno al mover/girar la cámara */
@@ -1824,13 +1879,7 @@
         empty.hidden = true;
         container.hidden = false;
         initCesium();
-        var note3d = $("map-attribution");
-        if (window.__prevuelo3d && window.__prevuelo3d.terrain === "dem") {
-          note3d.textContent = terrainAttribution();
-          note3d.hidden = false;
-        } else {
-          note3d.hidden = true;
-        }
+        update3DAttribution();
         if (cesiumViewer) {
           cesiumViewer.resize();
           render3D();
@@ -2053,7 +2102,11 @@
 
       $("basemap-select").addEventListener("change", function () {
         basemapMode = this.value;
-        if (viewMode !== "3d") drawMap();
+        if (viewMode === "3d") {
+          applyCesiumBasemap(window.Cesium);
+        } else {
+          drawMap();
+        }
       });
 
       $("view-select").addEventListener("change", function () {
