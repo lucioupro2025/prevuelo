@@ -298,3 +298,15 @@ Este documento registra en tiempo real el progreso de desarrollo, las decisiones
 3. Iniciar **Paso 16 (Etapa 4)**: Sistema de roles (`Administrador`, `Agrónomo`, `Piloto`) y compartición de misiones entre usuarios dentro de una organización/empresa.
 
 > **Si se corta acá:** La app está desplegada en producción en `https://prevuelodrone.com` sobre Hostinger VPS + Easypanel con volumen persistente `/app/data`, visor 3D con DEM propio + volúmenes por ambiente, catálogo `/parcels`, dashboard `/dashboard`, exportación KML/GeoJSON/PDF y backoffice `/admin` con bootstrap por env y eliminación de usuarios.
+
+### [2026-12-21] - Video 3: "El que calcula a ojo vs. El que usa datos" (pixel art, sin sonido)
+
+* **Proyecto:** `/home/lucio/datos/Drone/videos/guion3_calculador_insumos/`
+* **Guion:** `guion3` — Gonzalo (improvisado, caldo "a ojo") vs. Santi (planificado, volumen exacto con PreVuelo). CTA: "Calculá tu caldo exacto en prevuelodrone.com".
+* **Estética:** Pixel art retro 16 bits conforme a `PROMPT-MAESTRO` (paleta de 8 colores: #17366F #203F7D #80CFC3 #B6E5D5 #5BA66B #83C64E #F28B00 #F5E9C9). Paneles azul marino, texto blanco ExtraBold mayúsculas, línea naranja, tipografía pixel secundaria. Assets generados con PIL (sin imágenes externas), escalado nearest-neighbor.
+* **Técnico:** HyperFrames (index.html + styles.css + GSAP), 1080×1920, 30fps, 60s, vertical 9:16.
+* **Render:** `prevuelo_guion3_calculo_insumos.mp4` — h264, 1080×1920, 30fps, 60.0s, **único stream de video (sin audio)**. Sin audio de ningún tipo, sin subtítulos, sin locución en off (sección AUDIO de PROMPT-MAESTRO). Narrativa 100% por texto en pantalla (paneles de juego).
+* **Snapshots:** 6 frames en `snapshots/frame-{0,15,30,45,55,60}s.png`.
+* **Verificación:** ffprobe confirma 1 stream video, 0 streams audio.
+
+> **Si se corta acá:** El video 3 está renderizado y verificado en `/home/lucio/datos/Drone/videos/guion3_calculador_insumos/prevuelo_guion3_calculo_insumos.mp4`. Siguiente: revisar snapshots y, si corresponde, publicar en Reels/TikTok.

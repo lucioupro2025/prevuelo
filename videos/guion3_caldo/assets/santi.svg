@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 110 540 780" width="540" height="780">
+  <defs>
+    <pattern id="hatch2" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="9" stroke="#161A12" stroke-opacity="0.16" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <g stroke="#161A12" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="300" cy="880" rx="230" ry="12" fill="#161A12" fill-opacity="0.10" stroke="none"/>
+    <!-- legs -->
+    <path d="M262 570 L254 835" stroke="#161A12" stroke-width="66" fill="none"/>
+    <path d="M262 570 L254 835" stroke="#EFE9D6" stroke-width="58" fill="none"/>
+    <path d="M338 570 L350 835" stroke="#161A12" stroke-width="66" fill="none"/>
+    <path d="M338 570 L350 835" stroke="#EFE9D6" stroke-width="58" fill="none"/>
+    <path d="M216 832 h86 q10 0 10 14 v28 h-104 q-6 0 -6 -10 q0 -20 14 -32z" fill="#3B3328"/>
+    <path d="M300 832 h86 q10 0 10 14 v28 h-104 z" fill="#3B3328" transform="translate(48 0)"/>
+    <!-- shirt torso -->
+    <path d="M222 340 Q300 318 378 340 L392 590 Q300 606 208 590 Z" fill="#F4EFE0"/>
+    <!-- vest (green) -->
+    <path d="M222 340 L262 332 L276 590 L208 590 Z" fill="#1F5C3A"/>
+    <path d="M378 340 L338 332 L324 590 L392 590 Z" fill="#1F5C3A"/>
+    <path d="M236 338 L250 590" fill="none" stroke="#E4EDE4" stroke-width="12"/>
+    <path d="M364 338 L350 590" fill="none" stroke="#E4EDE4" stroke-width="12"/>
+    <rect x="222" y="470" width="50" height="50" fill="#17452B" stroke-width="3"/>
+    <rect x="328" y="470" width="50" height="50" fill="#17452B" stroke-width="3"/>
+    <path d="M300 334 V596" stroke-width="3"/>
+    <rect x="262" y="566" width="76" height="18" fill="#CFC4A5" stroke-width="3"/>
+    <!-- left arm holding tablet (bent) -->
+    <path d="M230 364 L196 500 L292 540" stroke="#161A12" stroke-width="56" fill="none"/>
+    <path d="M230 364 L196 500 L292 540" stroke="#F4EFE0" stroke-width="48" fill="none"/>
+    <!-- tablet -->
+    <g transform="rotate(-8 330 500)">
+      <rect x="236" y="430" width="190" height="130" rx="10" fill="#CFC4A5"/>
+      <rect x="248" y="442" width="166" height="106" rx="4" fill="#FBF9F3" stroke-width="3"/>
+      <rect x="258" y="454" width="60" height="38" fill="#E4EDE4" stroke="#1F5C3A" stroke-width="2.5"/>
+      <rect x="322" y="454" width="82" height="38" fill="#C7DBCB" stroke="#1F5C3A" stroke-width="2.5"/>
+      <rect x="258" y="500" width="146" height="36" fill="#1F5C3A" stroke="none"/>
+      <text x="362" y="528" font-family="Consolas, monospace" font-size="24" font-weight="700" text-anchor="middle" fill="#FBF9F3" stroke="none">600 L</text>
+    </g>
+    <!-- right arm pointing at tablet -->
+    <path d="M370 364 L436 480 L372 470" stroke="#161A12" stroke-width="56" fill="none"/>
+    <path d="M370 364 L436 480 L372 470" stroke="#F4EFE0" stroke-width="48" fill="none"/>
+    <g fill="#E8C9A0">
+      <path d="M356 484 q-10-4 -4-16 l28-6 q10 2 12 12 q2 10 -10 14z" stroke-width="3"/>
+      <path d="M356 470 L318 452" stroke="#E8C9A0" stroke-width="16"/>
+      <path d="M356 470 L318 452" fill="none" stroke="#161A12" stroke-width="3" stroke-dasharray="0" stroke-opacity="0"/>
+      <circle cx="316" cy="451" r="9"/>
+    </g>
+    <!-- left hand on tablet edge -->
+    <path d="M280 530 q14-14 30-4 q8 12 -6 24 q-16 8 -26-6z" fill="#E8C9A0" stroke-width="3"/>
+    <!-- neck -->
+    <path d="M276 300 h48 v46 q-24 14 -48 0z" fill="#E8C9A0"/>
+    <path d="M262 334 L300 366 L338 334" fill="#F4EFE0" stroke-width="4"/>
+    <!-- head -->
+    <ellipse cx="300" cy="236" rx="74" ry="82" fill="#E8C9A0"/>
+    <ellipse cx="226" cy="246" rx="12" ry="18" fill="#E8C9A0"/>
+    <ellipse cx="374" cy="246" rx="12" ry="18" fill="#E8C9A0"/>
+    <!-- stubble -->
+    <path d="M240 270 q60 70 120 0 q-10 40 -60 48 q-50 -8 -60 -48z" fill="#161A12" fill-opacity="0.10" stroke="none"/>
+    <!-- cap (green) -->
+    <path d="M226 218 Q226 140 300 138 Q374 140 374 218 Z" fill="#E4EDE4"/>
+    <path d="M226 206 Q300 190 374 206" fill="none" stroke="#1F5C3A" stroke-width="10"/>
+    <path d="M240 218 Q226 224 214 236 Q260 240 300 224 Q240 216 240 218 Z" fill="#CBD9CB"/>
+    <path d="M360 214 Q420 204 446 232 Q400 236 360 232 Z" fill="#CBD9CB"/>
+    <path d="M290 164 l16 -6 l16 8 v18 l-16 8 l-16 -8z" fill="#1F5C3A" stroke-width="3"/>
+    <!-- face -->
+    <path d="M254 232 q16-8 32-4" fill="none" stroke-width="5"/>
+    <path d="M314 228 q16-4 32 4" fill="none" stroke-width="5"/>
+    <circle cx="272" cy="248" r="5" fill="#161A12" stroke="none"/>
+    <circle cx="328" cy="248" r="5" fill="#161A12" stroke="none"/>
+    <path d="M300 252 q-6 22 4 26" fill="none" stroke-width="3"/>
+    <path d="M262 292 q38 30 78 0" fill="none" stroke-width="5"/>
+  </g>
+</svg>

@@ -1,0 +1,61 @@
+# ESTETICA DE VIDEOS — PREVUELO DRONE
+# Estilo unificado para todos los Reels/TikTok (guiones 1 a 10)
+
+## FORMATO
+- Vertical 9:16, 1080 x 1920 px
+- 30 fps
+- Duracion 60 segundos
+- Orientacion vertical para Instagram Reels y TikTok
+
+## ESTILO VISUAL
+- Videojuego retro de 16 bits, Pixel Art 2D
+- Personajes, objetos, maquinaria y escenarios construidos con pixeles visibles
+- Illustraciones digitales de baja resolucion, contornos pixelados definidos, colores planos
+- PROHIBIDO: fotografia, realismo 3D, personajes hiperrealistas, estetica corporativa convencional
+- PROHIBIDO: gradientes de color, sombras portadas, motion blur, anti-aliasing en el escalado, pilulas redondeadas, emojis
+- Render a baja resolucion y escalar con interpolacion "nearest neighbor" para conservar pixeles definidos
+
+## PALETA CROMATICA (8 COLORES UNICOS, OBLIGATORIOS)
+- Azul marino: #17366F (paneles principales, fondos oscuros)
+- Azul profundo: #203F7D (fondos secundarios, cuerpos de personajes)
+- Turquesa: #80CFC3 (detalles, luces, elementos de interfaz de la app)
+- Celeste: #B6E5D5 (textos secundarios, fondos claros de UI)
+- Verde agricola: #5BA66B (campo, vegetacion, camisas)
+- Verde brillante: #83C64E (exito, check, acento positivo)
+- Naranja: #F28B00 (lineas de acento, advertencias, CTA, elementos clave)
+- Crema: #F5E9C9 (fondo principal del escenario, textos sobre paneles oscuros)
+
+Regla: estetica luminosa, amigable y equilibrada. Un solo acento cromatico por pantalla; el naranja es el acento principal.
+
+## TIPOS DE TEXTO EN PANTALLA (no son subtitulos)
+- Titulos principales: paneles rectangulares azul marino (#17366F)
+- Texto blanco ExtraBold, mayusculas, gran tamaño
+- Linea naranja pequena debajo del texto principal
+- Textos secundarios: tipografia pixelada de videojuegos, color turquesa o celeste, mayusculas, espaciado amplio
+- Todo texto es diseno grafico del videojuego; nunca imitar formato de subtitulos (no fuente pequena en borde inferior, no fondo semicaja, no apariencia de transcripcion de audio)
+
+## AUDIO
+- Video absoluto en silencio (mute total)
+- Sin musica, sin efectos de sonido, sin ambiente (viento, pajaros, motor), sin voces, sin locucion en off, sin dialogo, sin sonidos de interfaz de videojuego (clics, beeps, notificaciones)
+- Sin subtitulos ni cerrados (ni quemados ni track aparte): no hay audio que subtitular
+- Toda la narrativa se comunica con imagen y textos graficos en pantalla
+- Funciona en autoplay sin sonido (Reels/TikTok)
+
+## PERSONAJES Y ESCENARIOS
+- Personajes humanos estilizados en pixel art, proporciones sencillas, expresiones amigables
+- Objetos, herramientas y maquinaria en el mismo lenguaje grafico pixelado
+- Escenarios con profundidad: primer plano, plano medio, fondo con paisaje y cielo
+
+## ANIMACION
+- Animacion 2D pixel art con movimientos fluidos pero conservando apariencia de videojuego retro
+- Desplazamientos de camara, cambios de perspectiva, movimientos de personajes, animacion de objetos y maquinaria, particiculas ambientales, transiciones entre escenas
+- Movimientos suaves y controlados, sin perder la identidad pixelada
+
+## REGLA FUNDAMENTAL DE CONSISTENCIA
+- Todas las escenas de un mismo video deben parecer parte del mismo videojuego
+- Mantener exactamente la misma estetica de pixel art, paleta cromatica, estilo de personajes, tratamiento de fondos y lenguaje grafico durante todo el video
+- El resultado debe parecer una animacion publicitaria educativa realizada integramente dentro de un videojuego retro de 16 bits
+
+## APLICACION
+- Estetica aplicada al guion 3 (calculador de insumos) en /home/lucio/datos/Drone/videos/guion3_calculador_insumos/
+- Referencia para los demas guiones (1, 2, 4-10) de guiones_sketch_1min.md

@@ -1,0 +1,706 @@
+{
+  "version": 1,
+  "historyId": "3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c",
+  "currentRevision": "1ab5c9ee-a035-4402-95ad-c6ffa8eb4bba",
+  "pendingChanges": false,
+  "files": {
+    "assets/campo_windsock.png": {
+      "hash": "1bd387e199f5815148e7d45ecaf480afae7d68b26f7c068d030fc3ef516a6d4a",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/1b/1bd387e199f5815148e7d45ecaf480afae7d68b26f7c068d030fc3ef516a6d4a"
+    },
+    "assets/drone_profile.png": {
+      "hash": "a2b7d82d0565f82c2ceb5338be4919d93c6dd87b84ae6c2910eba23e75832f03",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/a2/a2b7d82d0565f82c2ceb5338be4919d93c6dd87b84ae6c2910eba23e75832f03"
+    },
+    "assets/fonts/archivo-var.woff2": {
+      "hash": "8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/8f/8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967"
+    },
+    "assets/fonts/ibm-plex-mono-400.woff2": {
+      "hash": "7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/7c/7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f"
+    },
+    "assets/fonts/ibm-plex-mono-500.woff2": {
+      "hash": "6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/6e/6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea"
+    },
+    "assets/fonts/ibm-plex-mono-600.woff2": {
+      "hash": "cecb8f0bc58b996a828bc0a23e2814e4acec33f0f531adf565c0248e242061e1",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/ce/cecb8f0bc58b996a828bc0a23e2814e4acec33f0f531adf565c0248e242061e1"
+    },
+    "assets/lucas_rush.png": {
+      "hash": "03105dcbf0633698ed7b79bcb234e7067e9f8f323653ba082b1b5a96f88014c8",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/03/03105dcbf0633698ed7b79bcb234e7067e9f8f323653ba082b1b5a96f88014c8"
+    },
+    "assets/marcos_calm.png": {
+      "hash": "dba102a210426847dbbfda6460a75c109e0defb0ca1325d02c7247ebdf93e86d",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/db/dba102a210426847dbbfda6460a75c109e0defb0ca1325d02c7247ebdf93e86d"
+    },
+    "assets/vendor/gsap.min.js": {
+      "hash": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/92/92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+    },
+    "hyperframes.json": {
+      "hash": "717c89221918fdad369a6e1e1e1ba6cfe48a38b63058f6178b330a49479d6d63",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/71/717c89221918fdad369a6e1e1e1ba6cfe48a38b63058f6178b330a49479d6d63"
+    },
+    "index.html": {
+      "hash": "a57ca5944bd710e9db6f3e5a4e0b5170e5df68c449d1acf72c9596f1ef9987e4",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/a5/a57ca5944bd710e9db6f3e5a4e0b5170e5df68c449d1acf72c9596f1ef9987e4"
+    },
+    "make_audio.py": {
+      "hash": "8bfd493b3e88f170bd3b3e5eeb82786f223fb66e03f6505cf2c52be8f6074ca5",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/8b/8bfd493b3e88f170bd3b3e5eeb82786f223fb66e03f6505cf2c52be8f6074ca5"
+    },
+    "styles.css": {
+      "hash": "927648b09571a0b751143c274ad599f47d926103223a98556ed65d89f6bdff61",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/92/927648b09571a0b751143c274ad599f47d926103223a98556ed65d89f6bdff61"
+    },
+    "assets/audio/mix_60s.wav": {
+      "hash": "2853c3fce7a10a91225436000ed76e8bb963f3d168a22c388c76e2457d39b01a",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/28/2853c3fce7a10a91225436000ed76e8bb963f3d168a22c388c76e2457d39b01a"
+    },
+    "snapshots/contact-sheet-1.jpg": {
+      "hash": "3c64f90e945f246db093c86bcdfc1496dece8f4bc5fe75b7ce088b03f8d86e50",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/3c/3c64f90e945f246db093c86bcdfc1496dece8f4bc5fe75b7ce088b03f8d86e50"
+    },
+    "snapshots/contact-sheet-2.jpg": {
+      "hash": "f2c8e36954d9f9e42915d41dd610888087289503971825966c82a50b37bc3196",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/f2/f2c8e36954d9f9e42915d41dd610888087289503971825966c82a50b37bc3196"
+    },
+    "snapshots/frame-00-at-0.5s.png": {
+      "hash": "b4c07c9204b5fc5e28bde515a02bf9f59abd09cb1b077f9751043fc9fe56f48e",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/b4/b4c07c9204b5fc5e28bde515a02bf9f59abd09cb1b077f9751043fc9fe56f48e"
+    },
+    "snapshots/frame-01-at-7.5s.png": {
+      "hash": "6b594d0844b3de8a4929f991fc33cac8775c1d811b2ac828dfd88ba6106cd0de",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/6b/6b594d0844b3de8a4929f991fc33cac8775c1d811b2ac828dfd88ba6106cd0de"
+    },
+    "snapshots/frame-02-at-15.5s.png": {
+      "hash": "29d0461dea21021317d753a80745125bddf96b413ea8f93e37ae4805d43dc8d9",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/29/29d0461dea21021317d753a80745125bddf96b413ea8f93e37ae4805d43dc8d9"
+    },
+    "snapshots/frame-03-at-22.2s.png": {
+      "hash": "4119415cac3838edcc05e8ddd30552b4cdb20e0ea845e9033477dc4e7c5ccd2d",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/41/4119415cac3838edcc05e8ddd30552b4cdb20e0ea845e9033477dc4e7c5ccd2d"
+    },
+    "snapshots/frame-04-at-24.5s.png": {
+      "hash": "d7290a6ba871699aac0c527c00d0e6090e4da0dd8475e6e96f35d25471528db6",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/d7/d7290a6ba871699aac0c527c00d0e6090e4da0dd8475e6e96f35d25471528db6"
+    },
+    "snapshots/frame-05-at-30s.png": {
+      "hash": "0d7cb99e96949ca83cf488e762dd86138b6a40bbcf8da471c8a07ad140ca075e",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/0d/0d7cb99e96949ca83cf488e762dd86138b6a40bbcf8da471c8a07ad140ca075e"
+    },
+    "snapshots/frame-06-at-34.5s.png": {
+      "hash": "de6997d9ed122d1c7ff660a01509b4cf37e5d54749cfdb03639953767f1cd13c",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/de/de6997d9ed122d1c7ff660a01509b4cf37e5d54749cfdb03639953767f1cd13c"
+    },
+    "snapshots/frame-07-at-40.5s.png": {
+      "hash": "f8a6b16f7c1d00b05df78beff7f344a951e2c9a94c885874264946bef4c9df99",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/f8/f8a6b16f7c1d00b05df78beff7f344a951e2c9a94c885874264946bef4c9df99"
+    },
+    "snapshots/frame-08-at-47.5s.png": {
+      "hash": "cd5748f5c762f3360cabe4219d21ebe5425ee37c5ff794aba622db388e748371",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/cd/cd5748f5c762f3360cabe4219d21ebe5425ee37c5ff794aba622db388e748371"
+    },
+    "snapshots/frame-09-at-52s.png": {
+      "hash": "f0ef6b151a1c9631e2fda5dd621ad71ff593feb8492720651ad06ace886ba80d",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/f0/f0ef6b151a1c9631e2fda5dd621ad71ff593feb8492720651ad06ace886ba80d"
+    },
+    "snapshots/frame-10-at-56.5s.png": {
+      "hash": "cc498d7e042bf990ab3283248622dfd49594aec2854aa44902438f2f18d38e73",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/cc/cc498d7e042bf990ab3283248622dfd49594aec2854aa44902438f2f18d38e73"
+    },
+    "snapshots/frame-11-at-59.75s.png": {
+      "hash": "53b94ddc49506f19ad7ce8a6bc933fb6c3acc725fa5b83bf58f114973861ebcb",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/53/53b94ddc49506f19ad7ce8a6bc933fb6c3acc725fa5b83bf58f114973861ebcb"
+    },
+    "snapshots_v2/frame-00-at-0.5s.png": {
+      "hash": "032dba36d4e447d5d69088f5b8238a914b57a27bbbf8a68b258595ccb1eda1d0",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/03/032dba36d4e447d5d69088f5b8238a914b57a27bbbf8a68b258595ccb1eda1d0"
+    },
+    "snapshots_v2/frame-01-at-22.2s.png": {
+      "hash": "3b1653f4974ed2662e56262e111a97e2f7ed29de5c350ca28aea631510e0f568",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/3b/3b1653f4974ed2662e56262e111a97e2f7ed29de5c350ca28aea631510e0f568"
+    },
+    "snapshots_v2/frame-02-at-24.5s.png": {
+      "hash": "ca5cc55598ce27c259b828c43093059087a15c6fd4152d5af47692cdbd1e3937",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/ca/ca5cc55598ce27c259b828c43093059087a15c6fd4152d5af47692cdbd1e3937"
+    },
+    "snapshots_v2/frame-03-at-30s.png": {
+      "hash": "94276008868c166ac897b86ca79564766415db9d29c804371952536b4ca4c639",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/94/94276008868c166ac897b86ca79564766415db9d29c804371952536b4ca4c639"
+    },
+    "snapshots_v2/frame-04-at-34.5s.png": {
+      "hash": "1b2dffa191e08c0a4550fd3a70f7f5e8062c7005dd29acafe55d92e45490b5f8",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/1b/1b2dffa191e08c0a4550fd3a70f7f5e8062c7005dd29acafe55d92e45490b5f8"
+    },
+    "snapshots_v2/frame-05-at-47.5s.png": {
+      "hash": "38fe35c7f1d5235bf93ee310b8bfbf234b546527e24130dde39a8585799bdeab",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/38/38fe35c7f1d5235bf93ee310b8bfbf234b546527e24130dde39a8585799bdeab"
+    },
+    "snapshots_v2/frame-06-at-56.5s.png": {
+      "hash": "20007db79a0837800e39e7a04c959fa10a28ee92e34eb26cc922b76b84f34c8f",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/20/20007db79a0837800e39e7a04c959fa10a28ee92e34eb26cc922b76b84f34c8f"
+    },
+    "snapshots_v2/frame-07-at-59.75s.png": {
+      "hash": "69b446ceaa6ab30c81a7e10ad8806257c2dc2104abdd08d92a9a3191618984df",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/69/69b446ceaa6ab30c81a7e10ad8806257c2dc2104abdd08d92a9a3191618984df"
+    },
+    "snapshots_v2/contact-sheet.jpg": {
+      "hash": "9205f39d145ed90b4ffdaa615269acdb27627dcca502a5409dbdfc666d3be228",
+      "content": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/92/9205f39d145ed90b4ffdaa615269acdb27627dcca502a5409dbdfc666d3be228"
+    }
+  },
+  "revisions": {
+    "91cd0941-0b0a-49cd-aa00-a8c97cd63200": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797621992797,
+      "endedAt": 1797621992842,
+      "files": {
+        "index.html": {
+          "before": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/66/66aaaeec656c97dd0838ae38ff85f3e4a7d74fa772704597517c946bb887c746",
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/a5/a57ca5944bd710e9db6f3e5a4e0b5170e5df68c449d1acf72c9596f1ef9987e4"
+        },
+        "snapshots/contact-sheet-1.jpg": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/3c/3c64f90e945f246db093c86bcdfc1496dece8f4bc5fe75b7ce088b03f8d86e50"
+        },
+        "snapshots/contact-sheet-2.jpg": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/f2/f2c8e36954d9f9e42915d41dd610888087289503971825966c82a50b37bc3196"
+        },
+        "snapshots/frame-00-at-0.5s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/b4/b4c07c9204b5fc5e28bde515a02bf9f59abd09cb1b077f9751043fc9fe56f48e"
+        },
+        "snapshots/frame-01-at-7.5s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/6b/6b594d0844b3de8a4929f991fc33cac8775c1d811b2ac828dfd88ba6106cd0de"
+        },
+        "snapshots/frame-02-at-15.5s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/29/29d0461dea21021317d753a80745125bddf96b413ea8f93e37ae4805d43dc8d9"
+        },
+        "snapshots/frame-03-at-22.2s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/41/4119415cac3838edcc05e8ddd30552b4cdb20e0ea845e9033477dc4e7c5ccd2d"
+        },
+        "snapshots/frame-04-at-24.5s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/d7/d7290a6ba871699aac0c527c00d0e6090e4da0dd8475e6e96f35d25471528db6"
+        },
+        "snapshots/frame-05-at-30s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/0d/0d7cb99e96949ca83cf488e762dd86138b6a40bbcf8da471c8a07ad140ca075e"
+        },
+        "snapshots/frame-06-at-34.5s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/de/de6997d9ed122d1c7ff660a01509b4cf37e5d54749cfdb03639953767f1cd13c"
+        },
+        "snapshots/frame-07-at-40.5s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/f8/f8a6b16f7c1d00b05df78beff7f344a951e2c9a94c885874264946bef4c9df99"
+        },
+        "snapshots/frame-08-at-47.5s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/cd/cd5748f5c762f3360cabe4219d21ebe5425ee37c5ff794aba622db388e748371"
+        },
+        "snapshots/frame-09-at-52s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/f0/f0ef6b151a1c9631e2fda5dd621ad71ff593feb8492720651ad06ace886ba80d"
+        },
+        "snapshots/frame-10-at-56.5s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/cc/cc498d7e042bf990ab3283248622dfd49594aec2854aa44902438f2f18d38e73"
+        },
+        "snapshots/frame-11-at-59.75s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/53/53b94ddc49506f19ad7ce8a6bc933fb6c3acc725fa5b83bf58f114973861ebcb"
+        },
+        "styles.css": {
+          "before": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/e2/e29b3377c69b035efc5ae2cad2b310f9814ab15d453d1a8aab6ee6399a4b1c88",
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/92/927648b09571a0b751143c274ad599f47d926103223a98556ed65d89f6bdff61"
+        }
+      }
+    },
+    "1ab5c9ee-a035-4402-95ad-c6ffa8eb4bba": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797622075802,
+      "endedAt": 1797622075825,
+      "files": {
+        "snapshots_v2/contact-sheet.jpg": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/92/9205f39d145ed90b4ffdaa615269acdb27627dcca502a5409dbdfc666d3be228"
+        },
+        "snapshots_v2/frame-00-at-0.5s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/03/032dba36d4e447d5d69088f5b8238a914b57a27bbbf8a68b258595ccb1eda1d0"
+        },
+        "snapshots_v2/frame-01-at-22.2s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/3b/3b1653f4974ed2662e56262e111a97e2f7ed29de5c350ca28aea631510e0f568"
+        },
+        "snapshots_v2/frame-02-at-24.5s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/ca/ca5cc55598ce27c259b828c43093059087a15c6fd4152d5af47692cdbd1e3937"
+        },
+        "snapshots_v2/frame-03-at-30s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/94/94276008868c166ac897b86ca79564766415db9d29c804371952536b4ca4c639"
+        },
+        "snapshots_v2/frame-04-at-34.5s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/1b/1b2dffa191e08c0a4550fd3a70f7f5e8062c7005dd29acafe55d92e45490b5f8"
+        },
+        "snapshots_v2/frame-05-at-47.5s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/38/38fe35c7f1d5235bf93ee310b8bfbf234b546527e24130dde39a8585799bdeab"
+        },
+        "snapshots_v2/frame-06-at-56.5s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/20/20007db79a0837800e39e7a04c959fa10a28ee92e34eb26cc922b76b84f34c8f"
+        },
+        "snapshots_v2/frame-07-at-59.75s.png": {
+          "before": null,
+          "after": "/home/lucio/.cache/hyperframes/history/3b23a3bf-e4c7-4e28-b9c9-f778e7f9705c/blobs/69/69b446ceaa6ab30c81a7e10ad8806257c2dc2104abdd08d92a9a3191618984df"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": {
+      "revision": null,
+      "id": "a2f30afc-198d-49aa-9b47-01f235d24c39-7"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "d57121f9-668a-4987-8c75-2bb9e7e5c911-0",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots/frame-00-at-0.5s.png",
+        "time": 0.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621860812,
+        "contentHash": "b4c07c9204b5fc5e28bde515a02bf9f59abd09cb1b077f9751043fc9fe56f48e",
+        "revision": null,
+        "inputFingerprint": "f5ff4283cacae39de4dda0a07366841bed1ef05c5571455cb6bedc05bf99c5ce",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "d57121f9-668a-4987-8c75-2bb9e7e5c911-1",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots/frame-01-at-7.5s.png",
+        "time": 7.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621860812,
+        "contentHash": "6b594d0844b3de8a4929f991fc33cac8775c1d811b2ac828dfd88ba6106cd0de",
+        "revision": null,
+        "inputFingerprint": "f5ff4283cacae39de4dda0a07366841bed1ef05c5571455cb6bedc05bf99c5ce",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "d57121f9-668a-4987-8c75-2bb9e7e5c911-2",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots/frame-02-at-15.5s.png",
+        "time": 15.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621860813,
+        "contentHash": "29d0461dea21021317d753a80745125bddf96b413ea8f93e37ae4805d43dc8d9",
+        "revision": null,
+        "inputFingerprint": "f5ff4283cacae39de4dda0a07366841bed1ef05c5571455cb6bedc05bf99c5ce",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "d57121f9-668a-4987-8c75-2bb9e7e5c911-3",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots/frame-03-at-22.2s.png",
+        "time": 22.2,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621860813,
+        "contentHash": "4119415cac3838edcc05e8ddd30552b4cdb20e0ea845e9033477dc4e7c5ccd2d",
+        "revision": null,
+        "inputFingerprint": "f5ff4283cacae39de4dda0a07366841bed1ef05c5571455cb6bedc05bf99c5ce",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "d57121f9-668a-4987-8c75-2bb9e7e5c911-4",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots/frame-04-at-24.5s.png",
+        "time": 24.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621860813,
+        "contentHash": "d7290a6ba871699aac0c527c00d0e6090e4da0dd8475e6e96f35d25471528db6",
+        "revision": null,
+        "inputFingerprint": "f5ff4283cacae39de4dda0a07366841bed1ef05c5571455cb6bedc05bf99c5ce",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "d57121f9-668a-4987-8c75-2bb9e7e5c911-5",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots/frame-05-at-30s.png",
+        "time": 30,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621860814,
+        "contentHash": "0d7cb99e96949ca83cf488e762dd86138b6a40bbcf8da471c8a07ad140ca075e",
+        "revision": null,
+        "inputFingerprint": "f5ff4283cacae39de4dda0a07366841bed1ef05c5571455cb6bedc05bf99c5ce",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "d57121f9-668a-4987-8c75-2bb9e7e5c911-6",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots/frame-06-at-34.5s.png",
+        "time": 34.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621860814,
+        "contentHash": "de6997d9ed122d1c7ff660a01509b4cf37e5d54749cfdb03639953767f1cd13c",
+        "revision": null,
+        "inputFingerprint": "f5ff4283cacae39de4dda0a07366841bed1ef05c5571455cb6bedc05bf99c5ce",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "d57121f9-668a-4987-8c75-2bb9e7e5c911-7",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots/frame-07-at-40.5s.png",
+        "time": 40.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621860815,
+        "contentHash": "f8a6b16f7c1d00b05df78beff7f344a951e2c9a94c885874264946bef4c9df99",
+        "revision": null,
+        "inputFingerprint": "f5ff4283cacae39de4dda0a07366841bed1ef05c5571455cb6bedc05bf99c5ce",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "d57121f9-668a-4987-8c75-2bb9e7e5c911-8",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots/frame-08-at-47.5s.png",
+        "time": 47.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621860815,
+        "contentHash": "cd5748f5c762f3360cabe4219d21ebe5425ee37c5ff794aba622db388e748371",
+        "revision": null,
+        "inputFingerprint": "f5ff4283cacae39de4dda0a07366841bed1ef05c5571455cb6bedc05bf99c5ce",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "d57121f9-668a-4987-8c75-2bb9e7e5c911-9",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots/frame-09-at-52s.png",
+        "time": 52,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621860816,
+        "contentHash": "f0ef6b151a1c9631e2fda5dd621ad71ff593feb8492720651ad06ace886ba80d",
+        "revision": null,
+        "inputFingerprint": "f5ff4283cacae39de4dda0a07366841bed1ef05c5571455cb6bedc05bf99c5ce",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "d57121f9-668a-4987-8c75-2bb9e7e5c911-10",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots/frame-10-at-56.5s.png",
+        "time": 56.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621860817,
+        "contentHash": "cc498d7e042bf990ab3283248622dfd49594aec2854aa44902438f2f18d38e73",
+        "revision": null,
+        "inputFingerprint": "f5ff4283cacae39de4dda0a07366841bed1ef05c5571455cb6bedc05bf99c5ce",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "d57121f9-668a-4987-8c75-2bb9e7e5c911-11",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots/frame-11-at-59.75s.png",
+        "time": 59.75,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621860817,
+        "contentHash": "53b94ddc49506f19ad7ce8a6bc933fb6c3acc725fa5b83bf58f114973861ebcb",
+        "revision": null,
+        "inputFingerprint": "f5ff4283cacae39de4dda0a07366841bed1ef05c5571455cb6bedc05bf99c5ce",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "a2f30afc-198d-49aa-9b47-01f235d24c39-0",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots_v2/frame-00-at-0.5s.png",
+        "time": 0.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621996263,
+        "contentHash": "032dba36d4e447d5d69088f5b8238a914b57a27bbbf8a68b258595ccb1eda1d0",
+        "revision": null,
+        "inputFingerprint": "c1fc87bc13adad4dd961b25cee56bc20d8ddde109479bd961d08377841b412d9",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "a2f30afc-198d-49aa-9b47-01f235d24c39-1",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots_v2/frame-01-at-22.2s.png",
+        "time": 22.2,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621996265,
+        "contentHash": "3b1653f4974ed2662e56262e111a97e2f7ed29de5c350ca28aea631510e0f568",
+        "revision": null,
+        "inputFingerprint": "c1fc87bc13adad4dd961b25cee56bc20d8ddde109479bd961d08377841b412d9",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "a2f30afc-198d-49aa-9b47-01f235d24c39-2",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots_v2/frame-02-at-24.5s.png",
+        "time": 24.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621996266,
+        "contentHash": "ca5cc55598ce27c259b828c43093059087a15c6fd4152d5af47692cdbd1e3937",
+        "revision": null,
+        "inputFingerprint": "c1fc87bc13adad4dd961b25cee56bc20d8ddde109479bd961d08377841b412d9",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "a2f30afc-198d-49aa-9b47-01f235d24c39-3",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots_v2/frame-03-at-30s.png",
+        "time": 30,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621996268,
+        "contentHash": "94276008868c166ac897b86ca79564766415db9d29c804371952536b4ca4c639",
+        "revision": null,
+        "inputFingerprint": "c1fc87bc13adad4dd961b25cee56bc20d8ddde109479bd961d08377841b412d9",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "a2f30afc-198d-49aa-9b47-01f235d24c39-4",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots_v2/frame-04-at-34.5s.png",
+        "time": 34.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621996269,
+        "contentHash": "1b2dffa191e08c0a4550fd3a70f7f5e8062c7005dd29acafe55d92e45490b5f8",
+        "revision": null,
+        "inputFingerprint": "c1fc87bc13adad4dd961b25cee56bc20d8ddde109479bd961d08377841b412d9",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "a2f30afc-198d-49aa-9b47-01f235d24c39-5",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots_v2/frame-05-at-47.5s.png",
+        "time": 47.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621996271,
+        "contentHash": "38fe35c7f1d5235bf93ee310b8bfbf234b546527e24130dde39a8585799bdeab",
+        "revision": null,
+        "inputFingerprint": "c1fc87bc13adad4dd961b25cee56bc20d8ddde109479bd961d08377841b412d9",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "a2f30afc-198d-49aa-9b47-01f235d24c39-6",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots_v2/frame-06-at-56.5s.png",
+        "time": 56.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621996272,
+        "contentHash": "20007db79a0837800e39e7a04c959fa10a28ee92e34eb26cc922b76b84f34c8f",
+        "revision": null,
+        "inputFingerprint": "c1fc87bc13adad4dd961b25cee56bc20d8ddde109479bd961d08377841b412d9",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "a2f30afc-198d-49aa-9b47-01f235d24c39-7",
+        "image": "/home/lucio/datos/Drone/videos/guion1_viento/snapshots_v2/frame-07-at-59.75s.png",
+        "time": 59.75,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797621996274,
+        "contentHash": "69b446ceaa6ab30c81a7e10ad8806257c2dc2104abdd08d92a9a3191618984df",
+        "revision": null,
+        "inputFingerprint": "c1fc87bc13adad4dd961b25cee56bc20d8ddde109479bd961d08377841b412d9",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      }
+    ]
+  },
+  "renders": {
+    "latest": {
+      "id": "188a58ff-610f-42b7-a07a-f23698569292",
+      "completedAt": 1797622112404,
+      "output": "/home/lucio/datos/Drone/videos/guion1_viento/prevuelo_guion1_viento_deriva.mp4",
+      "status": "completed",
+      "revision": "1ab5c9ee-a035-4402-95ad-c6ffa8eb4bba"
+    },
+    "retainedRevisions": [
+      "1ab5c9ee-a035-4402-95ad-c6ffa8eb4bba"
+    ]
+  }
+}

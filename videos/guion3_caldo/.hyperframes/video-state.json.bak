@@ -1,0 +1,653 @@
+{
+  "version": 1,
+  "historyId": "587f88ee-9fce-43af-9688-db2e6ddf105c",
+  "currentRevision": "df057922-0135-4dce-8fc6-56936d6bf9ed",
+  "pendingChanges": false,
+  "files": {
+    "assets/drone_profile.png": {
+      "hash": "a2b7d82d0565f82c2ceb5338be4919d93c6dd87b84ae6c2910eba23e75832f03",
+      "content": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\a2\\a2b7d82d0565f82c2ceb5338be4919d93c6dd87b84ae6c2910eba23e75832f03"
+    },
+    "assets/fonts/archivo-var.woff2": {
+      "hash": "8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967",
+      "content": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\8f\\8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967"
+    },
+    "assets/fonts/ibm-plex-mono-400.woff2": {
+      "hash": "7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f",
+      "content": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\7c\\7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f"
+    },
+    "assets/fonts/ibm-plex-mono-500.woff2": {
+      "hash": "6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea",
+      "content": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\6e\\6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea"
+    },
+    "assets/fonts/ibm-plex-mono-600.woff2": {
+      "hash": "cecb8f0bc58b996a828bc0a23e2814e4acec33f0f531adf565c0248e242061e1",
+      "content": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\ce\\cecb8f0bc58b996a828bc0a23e2814e4acec33f0f531adf565c0248e242061e1"
+    },
+    "assets/vendor/gsap.min.js": {
+      "hash": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb",
+      "content": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\92\\92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+    },
+    "guion.md": {
+      "hash": "ec2af4d9dc32ae5ad9ca73463b07fb2ae9f6743066093e032711c771d968958e",
+      "content": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\ec\\ec2af4d9dc32ae5ad9ca73463b07fb2ae9f6743066093e032711c771d968958e"
+    },
+    "hyperframes.json": {
+      "hash": "717c89221918fdad369a6e1e1e1ba6cfe48a38b63058f6178b330a49479d6d63",
+      "content": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\71\\717c89221918fdad369a6e1e1e1ba6cfe48a38b63058f6178b330a49479d6d63"
+    },
+    "index.html": {
+      "hash": "bb709bca9e643b7045d5ed784ae0eaf6e6c282a29fdaf07721a0b0e85927d61b",
+      "content": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\bb\\bb709bca9e643b7045d5ed784ae0eaf6e6c282a29fdaf07721a0b0e85927d61b"
+    },
+    "styles.css": {
+      "hash": "fc808335cdbde22464b5eb5db614c796ae6b16e4e28eba1b483cd826e84ccbf4",
+      "content": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\fc\\fc808335cdbde22464b5eb5db614c796ae6b16e4e28eba1b483cd826e84ccbf4"
+    },
+    "assets/gonzalo.svg": {
+      "hash": "f355d4a1f9ce203c2147ae3263444f615335afddfd21bcaa47336e9319f048fe",
+      "content": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\f3\\f355d4a1f9ce203c2147ae3263444f615335afddfd21bcaa47336e9319f048fe"
+    },
+    "assets/santi.svg": {
+      "hash": "3f2d4aae61183b827d4eaabe5aaf99328fdb4c8d371f13f5562bb72b3e923faf",
+      "content": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\3f\\3f2d4aae61183b827d4eaabe5aaf99328fdb4c8d371f13f5562bb72b3e923faf"
+    }
+  },
+  "revisions": {
+    "708b7e74-1d9f-405f-a66b-30431febd1b9": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797876635456,
+      "endedAt": 1797876635457,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\b8\\b8e3272ec01794cf50316962bff9ada81588522e6ba68668ab93f03db083eee2",
+          "after": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\9e\\9efc416cd86fa266e96e70aa54f963b442b6a49fefdbdf9c68cf0126792e00b8"
+        }
+      }
+    },
+    "07d2a7cb-c05f-44c1-be34-711e5108ad72": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797877485529,
+      "endedAt": 1797877485547,
+      "files": {
+        "assets/campo_windsock.png": {
+          "before": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\1b\\1bd387e199f5815148e7d45ecaf480afae7d68b26f7c068d030fc3ef516a6d4a",
+          "after": null
+        },
+        "assets/gonzalo.svg": {
+          "before": null,
+          "after": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\86\\867da2b8267d82116c7090a8ebb6bda81eeec5277de3b623c40ac8cef70bc2ac"
+        },
+        "assets/lucas_rush.png": {
+          "before": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\03\\03105dcbf0633698ed7b79bcb234e7067e9f8f323653ba082b1b5a96f88014c8",
+          "after": null
+        },
+        "assets/marcos_calm.png": {
+          "before": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\db\\dba102a210426847dbbfda6460a75c109e0defb0ca1325d02c7247ebdf93e86d",
+          "after": null
+        },
+        "assets/santi.svg": {
+          "before": null,
+          "after": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\67\\67fef65a5657747468175acde4ebed30dca4c63ec6e10aca615d862afa63c4fc"
+        },
+        "index.html": {
+          "before": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\9e\\9efc416cd86fa266e96e70aa54f963b442b6a49fefdbdf9c68cf0126792e00b8",
+          "after": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\02\\02a3fa89010e526fa75644428a470eca33c817ee95e09f05f7facb2af7d0a164"
+        },
+        "styles.css": {
+          "before": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\92\\927648b09571a0b751143c274ad599f47d926103223a98556ed65d89f6bdff61",
+          "after": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\fc\\fc808335cdbde22464b5eb5db614c796ae6b16e4e28eba1b483cd826e84ccbf4"
+        }
+      }
+    },
+    "0c1392cc-b3e0-42d4-ae48-4fd25064b512": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797877511339,
+      "endedAt": 1797877511349,
+      "files": {
+        "assets/gonzalo.svg": {
+          "before": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\86\\867da2b8267d82116c7090a8ebb6bda81eeec5277de3b623c40ac8cef70bc2ac",
+          "after": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\f3\\f355d4a1f9ce203c2147ae3263444f615335afddfd21bcaa47336e9319f048fe"
+        },
+        "assets/santi.svg": {
+          "before": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\67\\67fef65a5657747468175acde4ebed30dca4c63ec6e10aca615d862afa63c4fc",
+          "after": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\a8\\a8b0a5956d00bd11a07b17697eb494fb1f4250416f1658fb66b11a8d55805aca"
+        },
+        "index.html": {
+          "before": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\02\\02a3fa89010e526fa75644428a470eca33c817ee95e09f05f7facb2af7d0a164",
+          "after": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\ba\\ba2a0223477d4f8bfdf33ba431d0f9545ae7911f67be2994b76cba02c6afb472"
+        }
+      }
+    },
+    "df057922-0135-4dce-8fc6-56936d6bf9ed": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797877638449,
+      "endedAt": 1797877638455,
+      "files": {
+        "assets/santi.svg": {
+          "before": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\a8\\a8b0a5956d00bd11a07b17697eb494fb1f4250416f1658fb66b11a8d55805aca",
+          "after": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\3f\\3f2d4aae61183b827d4eaabe5aaf99328fdb4c8d371f13f5562bb72b3e923faf"
+        },
+        "index.html": {
+          "before": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\ba\\ba2a0223477d4f8bfdf33ba431d0f9545ae7911f67be2994b76cba02c6afb472",
+          "after": "C:\\Users\\Lucio\\.cache\\hyperframes\\history\\587f88ee-9fce-43af-9688-db2e6ddf105c\\blobs\\bb\\bb709bca9e643b7045d5ed784ae0eaf6e6c282a29fdaf07721a0b0e85927d61b"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "e8057c87-1f01-4a28-9af2-1c7559e06839"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "e8057c87-1f01-4a28-9af2-1c7559e06839",
+        "scope": "project",
+        "report": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\checks\\e8057c87-1f01-4a28-9af2-1c7559e06839.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1797876593839,
+        "contentHash": "a420ef67923bf81cbd98455a9fde49edc8efe7cf58f5e0caa285a8b291b018b1",
+        "revision": null,
+        "inputFingerprint": "f3e3c8f8c1f9e2e0382cd507e7e066031dcbcfc32a1382dbb1f6644fb79af45c",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": "df057922-0135-4dce-8fc6-56936d6bf9ed",
+      "id": "cb3e48a3-60b9-4598-a0c0-5368fc702871-1"
+    },
+    "revisions": {
+      "07d2a7cb-c05f-44c1-be34-711e5108ad72": [
+        {
+          "scope": "full",
+          "id": "f4a7365d-2f67-4bf6-99f1-a07782419a11-0",
+          "time": 9,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1797877493102,
+          "contentHash": "abdf0c03f21618aeec0e48b921374ee8604f41dcf9139268e42c1cdfeaabab47",
+          "revision": "07d2a7cb-c05f-44c1-be34-711e5108ad72",
+          "inputFingerprint": "fe067384bea69b754c78dda852146681642c975c85b5ac34cdda5d2a7ed249ca",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "d3792022-522e-4dd8-b22e-933010447c00"
+        },
+        {
+          "scope": "full",
+          "id": "f4a7365d-2f67-4bf6-99f1-a07782419a11-1",
+          "time": 16,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1797877493103,
+          "contentHash": "b9ed1246bb5629f78dd5ae76b913882069dce91f34884d4740f1e3f5fe0739ad",
+          "revision": "07d2a7cb-c05f-44c1-be34-711e5108ad72",
+          "inputFingerprint": "fe067384bea69b754c78dda852146681642c975c85b5ac34cdda5d2a7ed249ca",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "d3792022-522e-4dd8-b22e-933010447c00"
+        },
+        {
+          "scope": "full",
+          "id": "f4a7365d-2f67-4bf6-99f1-a07782419a11-2",
+          "time": 34,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1797877493103,
+          "contentHash": "909ef2542b3b6ccbac6eb160bd3e82dff89202707a11b544d03470b93b1b5e7b",
+          "revision": "07d2a7cb-c05f-44c1-be34-711e5108ad72",
+          "inputFingerprint": "fe067384bea69b754c78dda852146681642c975c85b5ac34cdda5d2a7ed249ca",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "d3792022-522e-4dd8-b22e-933010447c00"
+        },
+        {
+          "scope": "full",
+          "id": "f4a7365d-2f67-4bf6-99f1-a07782419a11-3",
+          "time": 40,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1797877493103,
+          "contentHash": "8c7e20a146c42f65f0a7bd4d246b268c78f0f64d143f7a3e8bef61004dff304a",
+          "revision": "07d2a7cb-c05f-44c1-be34-711e5108ad72",
+          "inputFingerprint": "fe067384bea69b754c78dda852146681642c975c85b5ac34cdda5d2a7ed249ca",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "d3792022-522e-4dd8-b22e-933010447c00"
+        },
+        {
+          "scope": "full",
+          "id": "f4a7365d-2f67-4bf6-99f1-a07782419a11-4",
+          "time": 59.75,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1797877493103,
+          "contentHash": "882f4b89dd45e7f2ac8af6b5d9b794adceb0d5513563b8a868dc0b87a09da198",
+          "revision": "07d2a7cb-c05f-44c1-be34-711e5108ad72",
+          "inputFingerprint": "fe067384bea69b754c78dda852146681642c975c85b5ac34cdda5d2a7ed249ca",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "d3792022-522e-4dd8-b22e-933010447c00"
+        }
+      ],
+      "0c1392cc-b3e0-42d4-ae48-4fd25064b512": [
+        {
+          "scope": "full",
+          "id": "6fa2ccfa-196e-4b2a-8d2e-c7e427f0ac1e-0",
+          "image": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\snapshots\\c97f50b9-ca47-49a0-9a05-46c7ae80ffef\\frame-00-at-9s.png",
+          "time": 9,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1797877625118,
+          "contentHash": "4c13dc8b64894d0c0f1c7b4bb67e2006be3bade5b66bc4e664a0112abd318a33",
+          "revision": "0c1392cc-b3e0-42d4-ae48-4fd25064b512",
+          "inputFingerprint": "d66a4ef95e880370037c67d75957a1638638b51298dc4c4f5f0d0b08c3b82dec",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "6fa2ccfa-196e-4b2a-8d2e-c7e427f0ac1e-1",
+          "image": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\snapshots\\c97f50b9-ca47-49a0-9a05-46c7ae80ffef\\frame-01-at-16s.png",
+          "time": 16,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1797877625119,
+          "contentHash": "78699574580feea4b8af2243ac6f9da9400a4a9f15e4c6fe5f75468ae7b49329",
+          "revision": "0c1392cc-b3e0-42d4-ae48-4fd25064b512",
+          "inputFingerprint": "d66a4ef95e880370037c67d75957a1638638b51298dc4c4f5f0d0b08c3b82dec",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "6fa2ccfa-196e-4b2a-8d2e-c7e427f0ac1e-2",
+          "image": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\snapshots\\c97f50b9-ca47-49a0-9a05-46c7ae80ffef\\frame-02-at-59.75s.png",
+          "time": 59.75,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1797877625119,
+          "contentHash": "882f4b89dd45e7f2ac8af6b5d9b794adceb0d5513563b8a868dc0b87a09da198",
+          "revision": "0c1392cc-b3e0-42d4-ae48-4fd25064b512",
+          "inputFingerprint": "d66a4ef95e880370037c67d75957a1638638b51298dc4c4f5f0d0b08c3b82dec",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "df057922-0135-4dce-8fc6-56936d6bf9ed": [
+        {
+          "scope": "full",
+          "id": "cb3e48a3-60b9-4598-a0c0-5368fc702871-0",
+          "image": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\snapshots\\cda39b6c-5b6d-4daa-b39a-10700e650dca\\frame-00-at-16s.png",
+          "time": 16,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1797877746728,
+          "contentHash": "2c9819f150f460788eda22a4d46227d53097fec449b5ed70b72e4f7cc54e6edc",
+          "revision": "df057922-0135-4dce-8fc6-56936d6bf9ed",
+          "inputFingerprint": "4cddbeb8eb0a90df0ee7e9185920b08d30681fd369f35d2e5c3acc816b543ce1",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "cb3e48a3-60b9-4598-a0c0-5368fc702871-1",
+          "image": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\snapshots\\cda39b6c-5b6d-4daa-b39a-10700e650dca\\frame-01-at-59.75s.png",
+          "time": 59.75,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1797877746729,
+          "contentHash": "882f4b89dd45e7f2ac8af6b5d9b794adceb0d5513563b8a868dc0b87a09da198",
+          "revision": "df057922-0135-4dce-8fc6-56936d6bf9ed",
+          "inputFingerprint": "4cddbeb8eb0a90df0ee7e9185920b08d30681fd369f35d2e5c3acc816b543ce1",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "8e9491ab-44c4-4110-a97e-51f849ddf4f9-0",
+        "image": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\snapshots\\72b22dc3-dd87-48d3-933f-254940b6b8a4\\frame-00-at-0.5s.png",
+        "time": 0.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797876615245,
+        "contentHash": "6b8d63b6b0ba7c2ab39344b2edff020bb0753e936d58a01f419a73221d4d2caf",
+        "revision": null,
+        "inputFingerprint": "f3e3c8f8c1f9e2e0382cd507e7e066031dcbcfc32a1382dbb1f6644fb79af45c",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "8e9491ab-44c4-4110-a97e-51f849ddf4f9-1",
+        "image": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\snapshots\\72b22dc3-dd87-48d3-933f-254940b6b8a4\\frame-01-at-9s.png",
+        "time": 9,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797876615245,
+        "contentHash": "6fd4638e565a6e7e588b8264581d80e56ea86327a2c9485b1cf83c40b55a1878",
+        "revision": null,
+        "inputFingerprint": "f3e3c8f8c1f9e2e0382cd507e7e066031dcbcfc32a1382dbb1f6644fb79af45c",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "8e9491ab-44c4-4110-a97e-51f849ddf4f9-2",
+        "image": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\snapshots\\72b22dc3-dd87-48d3-933f-254940b6b8a4\\frame-02-at-16s.png",
+        "time": 16,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797876615245,
+        "contentHash": "2810e2c7ba579e419566e25ce8ceae888ac3cea6565ef65e483611cfb85525da",
+        "revision": null,
+        "inputFingerprint": "f3e3c8f8c1f9e2e0382cd507e7e066031dcbcfc32a1382dbb1f6644fb79af45c",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "8e9491ab-44c4-4110-a97e-51f849ddf4f9-3",
+        "image": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\snapshots\\72b22dc3-dd87-48d3-933f-254940b6b8a4\\frame-03-at-24.5s.png",
+        "time": 24.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797876615245,
+        "contentHash": "b254d23671305eec537b68fe2a0bb47eea31476ccdf1e67404b7ea928e6ffe7d",
+        "revision": null,
+        "inputFingerprint": "f3e3c8f8c1f9e2e0382cd507e7e066031dcbcfc32a1382dbb1f6644fb79af45c",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "8e9491ab-44c4-4110-a97e-51f849ddf4f9-4",
+        "image": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\snapshots\\72b22dc3-dd87-48d3-933f-254940b6b8a4\\frame-04-at-32s.png",
+        "time": 32,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797876615245,
+        "contentHash": "62147838844a52eddabc6b311a7705723556c578097069a2852421206b8d044d",
+        "revision": null,
+        "inputFingerprint": "f3e3c8f8c1f9e2e0382cd507e7e066031dcbcfc32a1382dbb1f6644fb79af45c",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "8e9491ab-44c4-4110-a97e-51f849ddf4f9-5",
+        "image": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\snapshots\\72b22dc3-dd87-48d3-933f-254940b6b8a4\\frame-05-at-34s.png",
+        "time": 34,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797876615245,
+        "contentHash": "58bfb98ba00cfb4d62039451e5af5e6de9f8d52e47d345c47974d8d1d7a29052",
+        "revision": null,
+        "inputFingerprint": "f3e3c8f8c1f9e2e0382cd507e7e066031dcbcfc32a1382dbb1f6644fb79af45c",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "8e9491ab-44c4-4110-a97e-51f849ddf4f9-6",
+        "image": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\snapshots\\72b22dc3-dd87-48d3-933f-254940b6b8a4\\frame-06-at-40s.png",
+        "time": 40,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797876615246,
+        "contentHash": "52d2fc1f456562b8cb531434c9102c112591a846caf4d36e4a563eaf1c9675e1",
+        "revision": null,
+        "inputFingerprint": "f3e3c8f8c1f9e2e0382cd507e7e066031dcbcfc32a1382dbb1f6644fb79af45c",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "8e9491ab-44c4-4110-a97e-51f849ddf4f9-7",
+        "image": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\snapshots\\72b22dc3-dd87-48d3-933f-254940b6b8a4\\frame-07-at-47.5s.png",
+        "time": 47.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797876615246,
+        "contentHash": "b8275eeff7ac5c21124e4563e6a023caa57e6dcdaaa0336b374d5a52d8e66de7",
+        "revision": null,
+        "inputFingerprint": "f3e3c8f8c1f9e2e0382cd507e7e066031dcbcfc32a1382dbb1f6644fb79af45c",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "8e9491ab-44c4-4110-a97e-51f849ddf4f9-8",
+        "image": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\snapshots\\72b22dc3-dd87-48d3-933f-254940b6b8a4\\frame-08-at-52s.png",
+        "time": 52,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797876615246,
+        "contentHash": "93656823033957ff612c1f3a86b0f74db3945e6fb16773228dc58a8b246cce9f",
+        "revision": null,
+        "inputFingerprint": "f3e3c8f8c1f9e2e0382cd507e7e066031dcbcfc32a1382dbb1f6644fb79af45c",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "8e9491ab-44c4-4110-a97e-51f849ddf4f9-9",
+        "image": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\snapshots\\72b22dc3-dd87-48d3-933f-254940b6b8a4\\frame-09-at-57s.png",
+        "time": 57,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797876615246,
+        "contentHash": "937fbf30daedde5c629be612e9113acb20b784a20edfb710b3998f1e49d6daeb",
+        "revision": null,
+        "inputFingerprint": "f3e3c8f8c1f9e2e0382cd507e7e066031dcbcfc32a1382dbb1f6644fb79af45c",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "8e9491ab-44c4-4110-a97e-51f849ddf4f9-10",
+        "image": "E:\\Drone\\videos\\guion3_caldo\\.hyperframes\\artifacts\\snapshots\\72b22dc3-dd87-48d3-933f-254940b6b8a4\\frame-10-at-59.75s.png",
+        "time": 59.75,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797876615246,
+        "contentHash": "882f4b89dd45e7f2ac8af6b5d9b794adceb0d5513563b8a868dc0b87a09da198",
+        "revision": null,
+        "inputFingerprint": "f3e3c8f8c1f9e2e0382cd507e7e066031dcbcfc32a1382dbb1f6644fb79af45c",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "renders": {
+    "latest": {
+      "id": "da65a4b3-e69d-4a90-85df-f591550f9205",
+      "completedAt": 1797877740851,
+      "output": "E:\\Drone\\videos\\guion3_caldo\\prevuelo_guion3_caldo_exacto.mp4",
+      "status": "completed",
+      "revision": "df057922-0135-4dce-8fc6-56936d6bf9ed"
+    },
+    "retainedRevisions": [
+      "df057922-0135-4dce-8fc6-56936d6bf9ed",
+      "0c1392cc-b3e0-42d4-ae48-4fd25064b512"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

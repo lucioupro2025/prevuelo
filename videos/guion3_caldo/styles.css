@@ -1,0 +1,1147 @@
+/* ==========================================================================
+   PreVuelo · Guion 1 ("El Improvisado vs. El Planificado")
+   Fidelidad 100% a design.md ("Plano de campo"):
+   - Papel #F4F1E8 + grilla 8px al 3.5% de tinta
+   - Tinta #161A12 / #565E4F / #656D5D
+   - Acento verde #1F5C3A; estados ocre #8A5A12 y rojo #A3331F
+   - Radio 0 (excepción: 2px en el sello de veredicto)
+   - Sin sombras, sin gradientes, sin #000/#fff, sin píldoras, sin emojis
+   - Tipografías auto-hospedadas: Archivo + IBM Plex Mono
+   ========================================================================== */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("assets/fonts/archivo-var.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("assets/fonts/ibm-plex-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("assets/fonts/ibm-plex-mono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("assets/fonts/ibm-plex-mono-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --paper: #F4F1E8;
+  --paper-raised: #FBF9F3;
+  --paper-sunken: #E9E4D6;
+
+  --ink: #161A12;
+  --ink-2: #565E4F;
+  --ink-3: #656D5D;
+
+  --rule: #D5CFBF;
+  --rule-strong: #877F6C;
+  --grid-line: rgba(22, 26, 18, 0.035);
+  --map-grid: #C9C2B0;
+
+  --green: #1F5C3A;
+  --green-deep: #17452B;
+  --green-wash: #E4EDE4;
+
+  --ochre: #8A5A12;
+  --ochre-wash: #F3E7D2;
+
+  --red: #A3331F;
+  --red-wash: #F3E1DC;
+
+  --font-ui: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+
+  --radius-0: 0px;
+  --radius-1: 2px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------- Root stage ---------- */
+#stage {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+  background-color: var(--paper);
+  background-image:
+    repeating-linear-gradient(to right, var(--grid-line) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(to bottom, var(--grid-line) 0 1px, transparent 1px 16px);
+  overflow: hidden;
+}
+
+/* Fine inner blueprint margin lines */
+#frame-chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+/* Top persistent document bar (safe zone >= 92px) */
+.chrome-header {
+  position: absolute;
+  top: 84px;
+  left: 60px;
+  right: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pv-mark {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  background: var(--paper-raised);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.brand-name {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.brand-sub {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+
+.doc-tag {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  text-align: right;
+  line-height: 1.35;
+}
+
+/* Bottom blueprint rail (respects TikTok/Reels bottom UI zone) */
+.chrome-footer {
+  position: absolute;
+  bottom: 118px;
+  left: 60px;
+  right: 60px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 4px;
+  background: var(--rule);
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--ink);
+}
+
+.footer-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+
+.footer-tc {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ---------- Scene base ---------- */
+.scene {
+  position: absolute;
+  top: 178px;
+  bottom: 196px;
+  left: 44px;
+  right: 44px;
+  padding-left: 16px;
+  padding-right: 16px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  z-index: 10;
+  overflow: hidden;
+}
+
+/* First scene starts visible at Frame 0 (poster thumbnail!) */
+#s01 {
+  opacity: 1;
+}
+
+/* ---------- Common Blueprint Components ---------- */
+.status-box {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border: 2px solid var(--ink);
+  background: var(--paper-raised);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.status-box.red {
+  border-color: var(--red);
+  background: var(--red-wash);
+  color: var(--red);
+}
+
+.status-box.green {
+  border-color: var(--green);
+  background: var(--green-wash);
+  color: var(--green-deep);
+}
+
+.status-box.ochre {
+  border-color: var(--ochre);
+  background: var(--ochre-wash);
+  color: var(--ochre);
+}
+
+.status-box.keep-case {
+  text-transform: none;
+}
+
+.kpi-unit.keep-case {
+  text-transform: none;
+}
+
+/* Signature -1.2 deg verdict stamp */
+.stamp {
+  --signal: var(--green);
+  --wash: var(--green-wash);
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 30px 22px;
+  border: 4px solid var(--signal);
+  border-radius: var(--radius-1);
+  background: var(--wash);
+  color: var(--signal);
+  transform: rotate(-1.2deg);
+}
+
+.stamp[data-state="caution"] { --signal: var(--ochre); --wash: var(--ochre-wash); }
+.stamp[data-state="no"] { --signal: var(--red); --wash: var(--red-wash); }
+
+.stamp-kicker {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.stamp-word {
+  font-size: 74px;
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.stamp-note {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dialogue block (editorial comic strip rule, NO rounded bubbles, NO shadows) */
+.dialogue {
+  border-left: 6px solid var(--ink);
+  background: var(--paper-raised);
+  border-top: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 30px 34px;
+}
+
+.dialogue.red { border-left-color: var(--red); }
+.dialogue.green { border-left-color: var(--green); }
+
+.speaker-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.speaker-name {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.dialogue.red .speaker-name { color: var(--red); }
+.dialogue.green .speaker-name { color: var(--green); }
+
+.speaker-role {
+  font-family: var(--font-mono);
+  font-size: 23px;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+
+.dialogue-quote {
+  font-size: 58px;
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.dialogue-sub {
+  margin-top: 14px;
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-2);
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+/* Big tabular mono figure + baseline micro unit */
+.kpi-val {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.kpi-unit {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* ==========================================================================
+   S01: Hook / Poster Frame (Frame 0 must look awesome!)
+   ========================================================================== */
+#s01 {
+  justify-content: space-between;
+  padding-top: 28px;
+  padding-bottom: 18px;
+}
+
+.s01-top {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.s01-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.s01-title {
+  font-size: 86px;
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+
+.s01-vs {
+  color: var(--ink-3);
+  font-weight: 500;
+  font-size: 56px;
+  letter-spacing: 0.04em;
+  display: inline-block;
+  margin-right: 12px;
+}
+
+.s01-hook {
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink-2);
+  border-top: 1px solid var(--rule-strong);
+  padding-top: 20px;
+}
+
+.s01-art-box {
+  position: relative;
+  width: 100%;
+  height: 410px;
+  border: 2px solid var(--ink);
+  background: var(--paper-raised);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px 18px 28px;
+}
+
+.s01-art-box img {
+  width: 100%;
+  height: auto;
+  display: block;
+  position: relative;
+  z-index: 2;
+}
+
+.wind-overlay-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.s01-wind-strip {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  z-index: 5;
+}
+
+.s01-stamp-wrap {
+  transform-origin: center center;
+}
+
+.s01-bottom-band {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  border-top: 2px solid var(--ink);
+  padding-top: 22px;
+}
+
+.s01-stat-label {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 6px;
+}
+
+.s01-stat-num {
+  font-size: 56px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.s01-stat-num.red { color: var(--red); }
+
+/* Crop marks helper */
+.crop {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 8;
+}
+.crop::before, .crop::after {
+  content: "";
+  position: absolute;
+  background: var(--ink);
+}
+.crop::before { width: 24px; height: 2px; top: 0; left: 0; }
+.crop::after { width: 2px; height: 24px; top: 0; left: 0; }
+.crop-tl { top: -8px; left: -8px; }
+.crop-tr { top: -8px; right: -8px; transform: scaleX(-1); }
+.crop-bl { bottom: -8px; left: -8px; transform: scaleY(-1); }
+.crop-br { bottom: -8px; right: -8px; transform: scale(-1, -1); }
+
+/* ==========================================================================
+   S02 & S03: Character Sketch Beats (Lucas vs Marcos)
+   ========================================================================== */
+.char-scene {
+  justify-content: space-between;
+  padding-top: 24px;
+  padding-bottom: 12px;
+}
+
+.char-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--rule-strong);
+  padding-bottom: 18px;
+}
+
+.char-id {
+  font-size: 62px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.char-code {
+  font-family: var(--font-mono);
+  font-size: 19px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-top: 8px;
+}
+
+.char-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin: 18px 0;
+  overflow: hidden;
+  border-bottom: 2px solid var(--ink);
+}
+
+.char-img {
+  max-height: 100%;
+  max-width: 96%;
+  width: auto;
+  height: 820px;
+  object-fit: contain;
+  object-position: bottom center;
+  position: relative;
+  z-index: 2;
+}
+
+.char-metric-tag {
+  position: absolute;
+  top: 26px;
+  right: 12px;
+  background: var(--paper-raised);
+  border: 2px solid var(--ink);
+  padding: 14px 20px;
+  z-index: 5;
+  text-align: right;
+}
+
+.char-metric-tag.red { border-color: var(--red); background: var(--red-wash); }
+.char-metric-tag.green { border-color: var(--green); background: var(--green-wash); }
+
+.char-metric-k {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.char-metric-v {
+  font-family: var(--font-mono);
+  font-size: 46px;
+  font-weight: 600;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.char-metric-tag.red .char-metric-v { color: var(--red); }
+.char-metric-tag.green .char-metric-v { color: var(--green-deep); }
+
+/* ==========================================================================
+   S04: Live PreVuelo Verdict Band + Wind Slider
+   ========================================================================== */
+#s04 {
+  justify-content: space-between;
+  padding-top: 24px;
+  padding-bottom: 14px;
+}
+
+.s04-header {
+  border-bottom: 1px solid var(--rule-strong);
+  padding-bottom: 18px;
+}
+
+.s04-h2 {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-top: 10px;
+}
+
+.s04-verdict-slot {
+  padding: 36px 0 34px;
+  border-bottom: 2px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.s04-stamp {
+  width: calc(100% - 28px);
+  margin: 0 auto;
+  padding: 34px 40px 38px;
+}
+
+.s04-stamp .stamp-word {
+  font-size: 92px;
+}
+
+.s04-stamp .stamp-note {
+  font-size: 28px;
+}
+
+.slider-panel {
+  width: 100%;
+  padding: 30px 32px;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+}
+
+.slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 22px;
+}
+
+.slider-title {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.slider-readout {
+  font-size: 76px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.slider-track {
+  position: relative;
+  width: 100%;
+  height: 10px;
+  background: var(--rule);
+  margin: 18px 0 16px;
+}
+
+.slider-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 33.33%;
+  background: var(--ink);
+}
+
+.slider-thumb {
+  position: absolute;
+  top: 50%;
+  left: 33.33%;
+  width: 38px;
+  height: 38px;
+  transform: translate(-50%, -50%);
+  background: var(--paper-raised);
+  border: 4px solid var(--ink);
+}
+
+.slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.s04-kpis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  border-top: 1px solid var(--rule);
+  padding-top: 26px;
+}
+
+.s04-kpi-card {
+  border-left: 4px solid var(--ink);
+  padding-left: 20px;
+}
+
+.s04-kpi-val {
+  font-size: 62px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.s04-alert-bar {
+  background: var(--red-wash);
+  border: 2px solid var(--red);
+  color: var(--red);
+  padding: 20px 26px;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.28;
+}
+
+/* ==========================================================================
+   S05: Spray Drift Physics Cross-Section (150 µm vs 400 µm)
+   ========================================================================== */
+#s05 {
+  justify-content: space-between;
+  padding-top: 24px;
+  padding-bottom: 14px;
+}
+
+.s05-head {
+  border-bottom: 1px solid var(--rule-strong);
+  padding-bottom: 16px;
+}
+
+.s05-title {
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-top: 8px;
+}
+
+.physics-frame {
+  position: relative;
+  width: 100%;
+  height: 850px;
+  border: 2px solid var(--ink);
+  background: var(--paper-sunken);
+  margin: 16px 0;
+}
+
+.physics-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+.physics-drone {
+  position: absolute;
+  width: 480px;
+  height: auto;
+  left: 110px;
+  top: 135px;
+  z-index: 4;
+}
+
+.physics-badge-row {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 6;
+}
+
+.s05-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 2px solid var(--ink);
+  padding-top: 20px;
+  gap: 18px;
+}
+
+.s05-metric-num {
+  font-size: 50px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+/* ==========================================================================
+   S06: Config Adjustment & App Table (9 -> 5 m/s, 400 µm)
+   ========================================================================== */
+#s06 {
+  justify-content: space-between;
+  padding-top: 24px;
+  padding-bottom: 14px;
+}
+
+.s06-band {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 24px 0 28px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.s06-band .stamp {
+  padding: 16px 26px 18px;
+}
+
+.s06-band .stamp-word {
+  font-size: 58px;
+}
+
+.s06-wind-box {
+  text-align: right;
+}
+
+.s06-wind-num {
+  font-size: 72px;
+  font-weight: 600;
+  justify-content: flex-end;
+  color: var(--ink);
+}
+
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0;
+}
+
+.spec-table thead th {
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  padding: 16px 12px;
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  text-align: left;
+}
+
+.spec-table thead th.num { text-align: right; }
+
+.spec-table tbody td {
+  border-bottom: 1px solid var(--rule);
+  padding: 24px 12px;
+  font-size: 31px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.spec-table tbody td.num {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.spec-table tbody td.old {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  color: var(--ink-3);
+  text-align: right;
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+}
+
+.spec-table tbody td.ok {
+  color: var(--green-deep);
+}
+
+.s06-note {
+  border-top: 1px solid var(--rule-strong);
+  padding-top: 18px;
+  font-family: var(--font-mono);
+  font-size: 21px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+/* ==========================================================================
+   S07: Real KML Parcel Map (Lote_Entrenamiento.kml)
+   ========================================================================== */
+#s07 {
+  justify-content: space-between;
+  padding-top: 24px;
+  padding-bottom: 14px;
+}
+
+.s07-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--rule-strong);
+  padding-bottom: 16px;
+}
+
+.s07-title {
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.map-frame-outer {
+  position: relative;
+  width: 100%;
+  height: 820px;
+  border: 2px solid var(--ink);
+  background: var(--paper-sunken);
+  margin: 22px 0;
+}
+
+.map-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.map-caption-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 2px solid var(--ink);
+  padding-top: 20px;
+}
+
+.s07-payoff {
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--green-deep);
+  letter-spacing: -0.015em;
+}
+
+.s07-sub {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  color: var(--ink-2);
+}
+
+/* ==========================================================================
+   S08: Final Comparison Scoreboard (Hairline rows, NOT 3 equal cards)
+   ========================================================================== */
+#s08 {
+  justify-content: center;
+  gap: 38px;
+}
+
+.s08-kicker {
+  font-family: var(--font-mono);
+  font-size: 21px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.s08-headline {
+  font-size: 68px;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 30px;
+}
+
+.compare-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 20px;
+  align-items: center;
+  padding: 34px 28px;
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--paper-raised);
+}
+
+.compare-row.lucas { border-left: 8px solid var(--red); }
+.compare-row.marcos { border-left: 8px solid var(--green); }
+
+.compare-who {
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.compare-stats {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 24px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.compare-stats strong {
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   S09: Final CTA Plate (15 días gratis · prevuelodrone.com)
+   ========================================================================== */
+#s09 {
+  justify-content: center;
+  align-items: flex-start;
+  gap: 38px;
+  padding: 20px 0;
+}
+
+.cta-brand {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
+.cta-pv {
+  width: 108px;
+  height: 108px;
+  border: 3px solid var(--ink);
+  background: var(--paper-raised);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.cta-wordmark {
+  font-size: 72px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.cta-sub {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 21px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.cta-stamp {
+  width: calc(100% - 28px);
+  margin: 0 auto;
+  padding: 40px 44px 44px;
+}
+
+.cta-stamp .stamp-word {
+  font-size: 86px;
+}
+
+.cta-url-block {
+  width: 100%;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  padding: 32px 0;
+}
+
+.cta-url-label {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 10px;
+}
+
+.cta-url {
+  font-family: var(--font-mono);
+  font-size: 64px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.cta-features {
+  font-family: var(--font-mono);
+  font-size: 23px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}

@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0">
+  <title>PreVuelo · Guion 1 — El Improvisado vs. El Planificado</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="stage" data-composition-id="main" data-width="1080" data-height="1920" data-fps="30" data-duration="60">
+
+    <!-- Persistent blueprint chrome -->
+    <div id="frame-chrome">
+      <header class="chrome-header">
+        <div class="brand-lockup">
+          <div class="pv-mark">PV</div>
+          <div>
+            <div class="brand-name">PreVuelo</div>
+            <div class="brand-sub">Plano de campo</div>
+          </div>
+        </div>
+        <div class="doc-tag">
+          GUION_01 · VIENTO_Y_DERIVA<br>
+          <span id="chrome-lote">LOTE_ENTRENAMIENTO · 2,50 HA</span>
+        </div>
+      </header>
+
+      <footer class="chrome-footer">
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="footer-meta">
+          <span>prevuelodrone.com</span>
+          <span id="footer-scene-label">01 / PORTADA</span>
+          <span class="footer-tc" id="footer-tc">00:00 / 01:00</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ================================================================
+         S01 · 0.0 – 5.0 s · Poster / Hook (Frame 0 visible!)
+         ================================================================ -->
+    <section id="s01" class="scene clip" data-start="0" data-duration="5" data-track-index="0">
+      <div class="s01-top">
+        <div class="s01-meta-row">
+          <span class="section-label">Sketch 01 · Seguridad y viento</span>
+          <span class="status-box red" id="s01-wind-tag">Viento · 9 m/s</span>
+        </div>
+
+        <h1 class="s01-title">
+          El improvisado<br>
+          <span class="s01-vs">vs.</span>el planificado
+        </h1>
+
+        <p class="s01-hook">¿Aplicás hoy o te la jugás? Dos pilotos, un mismo lote con ráfagas fuertes.</p>
+      </div>
+
+      <div class="s01-art-box">
+        <span class="crop crop-tl"></span>
+        <span class="crop crop-tr"></span>
+        <span class="crop crop-bl"></span>
+        <span class="crop crop-br"></span>
+        <div class="s01-wind-strip">
+          <span class="section-label" style="font-size:17px;">07:14 AM · Ráfaga cruzada</span>
+          <div class="s01-stamp-wrap" id="s01-stamp">
+            <div class="stamp" data-state="no" style="padding:10px 18px 12px; border-width:3px;">
+              <span class="stamp-kicker" style="font-size:13px;">Condición</span>
+              <span class="stamp-word" style="font-size:32px;">No aplicar</span>
+            </div>
+          </div>
+        </div>
+        <img src="assets/campo_windsock.png" alt="Camioneta con dron y manga de viento tensada">
+        <canvas class="wind-overlay-canvas" id="s01-wind-canvas" width="960" height="440"></canvas>
+      </div>
+
+      <div class="s01-bottom-band">
+        <div>
+          <div class="s01-stat-label">Viento en lote</div>
+          <div class="kpi-val s01-stat-num red">9,0<span class="kpi-unit">m/s</span></div>
+        </div>
+        <div style="text-align:center;">
+          <div class="s01-stat-label">Límite operativo</div>
+          <div class="kpi-val s01-stat-num">8,0<span class="kpi-unit">m/s</span></div>
+        </div>
+        <div style="text-align:right;">
+          <div class="s01-stat-label">Decisión</div>
+          <div class="kpi-val s01-stat-num">3<span class="kpi-unit">seg</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         S02 · 5.0 – 13.0 s · Lucas llega apurado
+         ================================================================ -->
+    <section id="s02" class="scene char-scene clip" data-start="5" data-duration="8" data-track-index="0">
+      <div class="char-head">
+        <div>
+          <div class="char-id">Lucas</div>
+          <div class="char-code">Piloto A · Sin planificación previa</div>
+        </div>
+        <span class="status-box red">Improvisado</span>
+      </div>
+
+      <div class="char-stage">
+        <canvas class="wind-overlay-canvas" id="s02-wind-canvas" width="960" height="820"></canvas>
+        <div class="char-metric-tag red" id="s02-tag">
+          <div class="char-metric-k">Lectura a ojo</div>
+          <div class="char-metric-v">9,0 m/s</div>
+        </div>
+        <img class="char-img" id="s02-img" src="assets/lucas_rush.png" alt="Lucas apurado con viento fuerte">
+      </div>
+
+      <div class="dialogue red" id="s02-dialogue">
+        <div class="speaker-row">
+          <span class="speaker-name">Lucas</span>
+          <span class="speaker-role">07:15 AM · Lote norte</span>
+        </div>
+        <p class="dialogue-quote" id="s02-line1">«Dale que se me hace tarde, cargá el tanque y salimos así nomás.»</p>
+        <p class="dialogue-sub" id="s02-line2">«Igual a ojo no parece tanto viento…»</p>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         S03 · 13.0 – 20.0 s · Marcos tranquilo con PreVuelo
+         ================================================================ -->
+    <section id="s03" class="scene char-scene clip" data-start="13" data-duration="7" data-track-index="0">
+      <div class="char-head">
+        <div>
+          <div class="char-id">Marcos</div>
+          <div class="char-code">Piloto B · Consulta PreVuelo antes</div>
+        </div>
+        <span class="status-box green">Planificado</span>
+      </div>
+
+      <div class="char-stage">
+        <canvas class="wind-overlay-canvas" id="s03-wind-canvas" width="960" height="820"></canvas>
+        <div class="char-metric-tag green" id="s03-tag">
+          <div class="char-metric-k">Diagnóstico</div>
+          <div class="char-metric-v">3 seg</div>
+        </div>
+        <img class="char-img" id="s03-img" src="assets/marcos_calm.png" alt="Marcos tranquilo revisando PreVuelo">
+      </div>
+
+      <div class="dialogue green" id="s03-dialogue">
+        <div class="speaker-row">
+          <span class="speaker-name">Marcos</span>
+          <span class="speaker-role">Consulta de campo · PreVuelo</span>
+        </div>
+        <p class="dialogue-quote" id="s03-line1">«Pará un segundo. Lo miramos en PreVuelo antes de despegar.»</p>
+        <p class="dialogue-sub" id="s03-line2">Veredicto de viento, gota y deriva en una sola pantalla.</p>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         S04 · 20.0 – 28.0 s · Live Verdict Band & Wind Slider (4 → 9 m/s)
+         ================================================================ -->
+    <section id="s04" class="scene clip" data-start="20" data-duration="8" data-track-index="0">
+      <div class="s04-header">
+        <span class="section-label">Banda de veredicto · Tiempo real</span>
+        <h2 class="s04-h2">Subí el viento y mirá el sello</h2>
+      </div>
+
+      <div class="s04-verdict-slot">
+        <div class="stamp s04-stamp" id="s04-stamp" data-state="apply">
+          <span class="stamp-kicker">Veredicto de aplicación</span>
+          <span class="stamp-word" id="s04-word">Aplicar</span>
+          <span class="stamp-note" id="s04-note">Viento 4 m/s · deriva 10,0 %</span>
+        </div>
+
+        <div class="slider-panel">
+          <div class="slider-head">
+            <span class="slider-title">Viento medido</span>
+            <div class="kpi-val slider-readout">
+              <span id="s04-wind-val">4</span><span class="kpi-unit" style="font-size:28px;">m/s</span>
+            </div>
+          </div>
+          <div class="slider-track">
+            <div class="slider-fill" id="s04-fill"></div>
+            <div class="slider-thumb" id="s04-thumb"></div>
+          </div>
+          <div class="slider-ticks">
+            <span>0</span><span>4 · óptimo</span><span>8 · límite</span><span>12</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="s04-kpis">
+        <div class="s04-kpi-card" id="s04-drift-card">
+          <div class="section-label">Deriva estimada</div>
+          <div class="kpi-val s04-kpi-val">
+            <span id="s04-drift-val">10,0</span><span class="kpi-unit">%</span>
+          </div>
+        </div>
+        <div class="s04-kpi-card">
+          <div class="section-label">Diámetro gota</div>
+          <div class="kpi-val s04-kpi-val">
+            <span id="s04-drop-val">300</span><span class="kpi-unit keep-case">µm</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="s04-alert-bar" id="s04-alert">
+        Viento por encima del límite operativo de 8 m/s: suspender la aplicación.
+      </div>
+    </section>
+
+    <!-- ================================================================
+         S05 · 28.0 – 37.0 s · Spray Drift Physics (150 µm vs 400 µm)
+         ================================================================ -->
+    <section id="s05" class="scene clip" data-start="28" data-duration="9" data-track-index="0">
+      <div class="s05-head">
+        <span class="section-label" id="s05-kicker">Simulación de deriva · Sin ajuste</span>
+        <h2 class="s05-title" id="s05-title">Gota fina + viento = producto perdido</h2>
+      </div>
+
+      <div class="physics-frame">
+        <span class="crop crop-tl"></span>
+        <span class="crop crop-tr"></span>
+        <span class="crop crop-bl"></span>
+        <span class="crop crop-br"></span>
+
+        <div class="physics-badge-row">
+          <span class="status-box red keep-case" id="s05-mode-badge">SIN PLAN · 150 µm</span>
+          <span class="status-box" id="s05-wind-badge">Viento 9 m/s</span>
+        </div>
+
+        <img class="physics-drone" id="s05-drone" src="assets/drone_profile.png" alt="Dron agrícola de perfil">
+        <canvas class="physics-canvas" id="s05-canvas" width="960" height="850"></canvas>
+      </div>
+
+      <div class="dialogue red" id="s05-dialogue" style="padding:20px 26px;">
+        <div class="speaker-row" style="margin-bottom:8px;">
+          <span class="speaker-name" id="s05-speaker">Lucas</span>
+          <span class="speaker-role" id="s05-role">Riesgo de deriva al vecino</span>
+        </div>
+        <p class="dialogue-quote" id="s05-quote" style="font-size:32px;">«¿Y si baja un poco el viento? ¿Igual se va todo?»</p>
+      </div>
+
+      <div class="s05-metrics">
+        <div>
+          <div class="section-label" style="font-size:17px;">Gota</div>
+          <div class="kpi-val s05-metric-num"><span id="s05-drop">150</span><span class="kpi-unit keep-case">µm</span></div>
+        </div>
+        <div>
+          <div class="section-label" style="font-size:17px;">Altitud</div>
+          <div class="kpi-val s05-metric-num"><span id="s05-alt">3,5</span><span class="kpi-unit">m</span></div>
+        </div>
+        <div>
+          <div class="section-label" style="font-size:17px;">Deriva</div>
+          <div class="kpi-val s05-metric-num" id="s05-drift-wrap" style="color:var(--red);"><span id="s05-drift">18,8</span><span class="kpi-unit">%</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         S06 · 37.0 – 44.5 s · Exact Config Adjustment (9 → 5 m/s, 400 µm)
+         ================================================================ -->
+    <section id="s06" class="scene clip" data-start="37" data-duration="7.5" data-track-index="0">
+      <div class="s04-header">
+        <span class="section-label">Configuración de aplicación · Ajuste</span>
+        <h2 class="s04-h2">Ventana calma + gota gruesa</h2>
+      </div>
+
+      <div class="s06-band">
+        <div class="stamp" id="s06-stamp" data-state="caution">
+          <span class="stamp-kicker">Veredicto</span>
+          <span class="stamp-word" id="s06-word">Precaución</span>
+          <span class="stamp-note" id="s06-note">Esperar calma · bajar deriva</span>
+        </div>
+        <div class="s06-wind-box">
+          <div class="section-label">Viento</div>
+          <div class="kpi-val s06-wind-num">
+            <span id="s06-wind">7</span><span class="kpi-unit" style="font-size:26px;">m/s</span>
+          </div>
+        </div>
+      </div>
+
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>Variable</th>
+            <th class="num">Antes</th>
+            <th class="num">PreVuelo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr id="s06-r1">
+            <td>Diámetro de gota</td>
+            <td class="old">150 µm</td>
+            <td class="num ok">400 µm</td>
+          </tr>
+          <tr id="s06-r2">
+            <td>Altitud de vuelo</td>
+            <td class="old">3,5 m</td>
+            <td class="num ok">3,0 m</td>
+          </tr>
+          <tr id="s06-r3">
+            <td>Velocidad avance</td>
+            <td class="old">No aplicar</td>
+            <td class="num ok">6,5 m/s</td>
+          </tr>
+          <tr id="s06-r4">
+            <td>Separación</td>
+            <td class="old">—</td>
+            <td class="num ok">8,0 m</td>
+          </tr>
+          <tr id="s06-r5">
+            <td>Deriva estimada</td>
+            <td class="old">18,8 %</td>
+            <td class="num ok">12,5 %</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="dialogue green" style="padding:22px 28px;">
+        <div class="speaker-row" style="margin-bottom:8px;">
+          <span class="speaker-name">Marcos</span>
+          <span class="speaker-role">Plan listo · Dosis 18 L/ha</span>
+        </div>
+        <p class="dialogue-quote" style="font-size:33px;">«Con 5 m/s y gota de 400 µm aplicás seguro. Con ráfaga &gt; 6 m/s baja a 2,5 m.»</p>
+      </div>
+
+      <p class="s06-note">Fórmula real PreVuelo: deriva = min(30, viento × 5) × ajuste de gota.</p>
+    </section>
+
+    <!-- ================================================================
+         S07 · 44.5 – 50.0 s · Real Lote_Entrenamiento.kml Map Frame
+         ================================================================ -->
+    <section id="s07" class="scene clip" data-start="44.5" data-duration="5.5" data-track-index="0">
+      <div class="s07-head">
+        <div>
+          <span class="section-label">Plano del lote · KML real</span>
+          <h2 class="s07-title">Lote de entrenamiento</h2>
+        </div>
+        <span class="status-box green">2,50 ha</span>
+      </div>
+
+      <div class="map-frame-outer">
+        <span class="crop crop-tl"></span>
+        <span class="crop crop-tr"></span>
+        <span class="crop crop-bl"></span>
+        <span class="crop crop-br"></span>
+        <canvas class="map-canvas" id="s07-map-canvas" width="960" height="820"></canvas>
+      </div>
+
+      <div class="map-caption-bar">
+        <div>
+          <div class="s07-payoff">0 pasadas fuera del lote.</div>
+          <div class="s07-sub">Dosis 18,0 L/ha · Home Base verificada · Sin deriva al vecino</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         S08 · 50.0 – 54.5 s · Final Scoreboard Comparison
+         ================================================================ -->
+    <section id="s08" class="scene clip" data-start="50" data-duration="4.5" data-track-index="0">
+      <div class="s08-kicker">Resumen del sketch · Campo real</div>
+      <h2 class="s08-headline">La diferencia no es el dron.<br>Es planificar.</h2>
+
+      <div class="compare-row lucas" id="s08-lucas">
+        <div>
+          <div class="compare-who">Lucas</div>
+          <div class="compare-stats">
+            Vuela a ojo con <strong>9 m/s</strong><br>
+            Deriva estimada: <strong>18,8 %</strong> · Gota fina 150 µm
+          </div>
+        </div>
+        <span class="status-box red">Improvisado</span>
+      </div>
+
+      <div class="compare-row marcos" id="s08-marcos">
+        <div>
+          <div class="compare-who">Marcos</div>
+          <div class="compare-stats">
+            Veredicto PreVuelo en <strong>3 seg</strong><br>
+            Deriva controlada: <strong>12,5 %</strong> · Gota 400 µm
+          </div>
+        </div>
+        <span class="status-box green">Planificado</span>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         S09 · 54.5 – 60.0 s · CTA Plate (15 días gratis)
+         ================================================================ -->
+    <section id="s09" class="scene clip" data-start="54.5" data-duration="5.5" data-track-index="0">
+      <div class="cta-brand">
+        <div class="cta-pv">PV</div>
+        <div>
+          <div class="cta-wordmark">PreVuelo</div>
+          <div class="cta-sub">Instrumento de campo</div>
+        </div>
+      </div>
+
+      <div class="stamp cta-stamp" id="s09-stamp" data-state="apply">
+        <span class="stamp-kicker">Prueba profesional</span>
+        <span class="stamp-word">15 días gratis</span>
+        <span class="stamp-note">Sin tarjeta · Listo en 3 segundos</span>
+      </div>
+
+      <div class="cta-url-block">
+        <div class="cta-url-label">Empezá hoy en</div>
+        <div class="cta-url">prevuelodrone.com</div>
+      </div>
+
+      <div class="cta-features">
+        · Veredicto de viento y deriva<br>
+        · Ajuste de micrones, altura y velocidad<br>
+        · Visor KML + Reporte PDF de aplicación
+      </div>
+    </section>
+
+    <!-- Synced 60s editorial soundtrack + Foley SFX -->
+    <audio id="bg-audio" src="assets/audio/mix_60s.wav" data-start="0" data-duration="60" data-volume="1"></audio>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      // Real PreVuelo drift formula from main.py lines 342-346
+      function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+      function calcDrift(wind, droplet) {
+        var base = clamp(wind * 5.0, 5.0, 30.0);
+        var factor = clamp((400.0 - droplet) / 400.0, 0.5, 1.5);
+        return clamp(base * factor, 5.0, 35.0);
+      }
+      function fmt1(n) { return n.toFixed(1).replace(".", ","); }
+
+      // Elements
+      var progressFill = document.getElementById("progress-fill");
+      var footerTc = document.getElementById("footer-tc");
+      var footerLabel = document.getElementById("footer-scene-label");
+
+      var s01Canvas = document.getElementById("s01-wind-canvas");
+      var s01Ctx = s01Canvas.getContext("2d");
+
+      var s02Canvas = document.getElementById("s02-wind-canvas");
+      var s02Ctx = s02Canvas.getContext("2d");
+
+      var s03Canvas = document.getElementById("s03-wind-canvas");
+      var s03Ctx = s03Canvas.getContext("2d");
+
+      var s05Canvas = document.getElementById("s05-canvas");
+      var s05Ctx = s05Canvas.getContext("2d");
+      var s05Drone = document.getElementById("s05-drone");
+
+      var s07Canvas = document.getElementById("s07-map-canvas");
+      var s07Ctx = s07Canvas.getContext("2d");
+
+      var s04Stamp = document.getElementById("s04-stamp");
+      var s04Word = document.getElementById("s04-word");
+      var s04Note = document.getElementById("s04-note");
+      var s04WindVal = document.getElementById("s04-wind-val");
+      var s04Fill = document.getElementById("s04-fill");
+      var s04Thumb = document.getElementById("s04-thumb");
+      var s04DriftVal = document.getElementById("s04-drift-val");
+      var s04DropVal = document.getElementById("s04-drop-val");
+      var s04Alert = document.getElementById("s04-alert");
+      var s04DriftCard = document.getElementById("s04-drift-card");
+
+      var s05Kicker = document.getElementById("s05-kicker");
+      var s05Title = document.getElementById("s05-title");
+      var s05ModeBadge = document.getElementById("s05-mode-badge");
+      var s05WindBadge = document.getElementById("s05-wind-badge");
+      var s05Dialogue = document.getElementById("s05-dialogue");
+      var s05Speaker = document.getElementById("s05-speaker");
+      var s05Role = document.getElementById("s05-role");
+      var s05Quote = document.getElementById("s05-quote");
+      var s05Drop = document.getElementById("s05-drop");
+      var s05Alt = document.getElementById("s05-alt");
+      var s05Drift = document.getElementById("s05-drift");
+      var s05DriftWrap = document.getElementById("s05-drift-wrap");
+
+      var s06Stamp = document.getElementById("s06-stamp");
+      var s06Word = document.getElementById("s06-word");
+      var s06Note = document.getElementById("s06-note");
+      var s06Wind = document.getElementById("s06-wind");
+
+      // Deterministic pseudo-random helper
+      function hash(n) {
+        var x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+        return x - Math.floor(x);
+      }
+
+      // Draw crisp horizontal wind vector streaks (pure function of t)
+      function drawWindLines(ctx, w, h, t, count, speed, color, alpha, thick) {
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = color;
+        ctx.lineCap = "square";
+        for (var i = 0; i < count; i++) {
+          var laneY = 54 + hash(i * 3.1) * (h - 110);
+          var len = 70 + hash(i * 7.3) * 140;
+          var phase = hash(i * 11.7) * (w + len);
+          var x = ((t * speed * (0.8 + 0.4 * hash(i * 5.9)) + phase) % (w + len + 80)) - len - 40;
+          ctx.globalAlpha = alpha * (0.45 + 0.55 * hash(i * 13.3));
+          ctx.lineWidth = thick;
+          ctx.beginPath();
+          ctx.moveTo(x, laneY);
+          ctx.lineTo(x + len, laneY);
+          ctx.stroke();
+          // Tiny arrowhead tip on every 3rd streak
+          if (i % 3 === 0) {
+            ctx.beginPath();
+            ctx.moveTo(x + len - 9, laneY - 5);
+            ctx.lineTo(x + len, laneY);
+            ctx.lineTo(x + len - 9, laneY + 5);
+            ctx.stroke();
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // S05: Spray droplet drift physics cross-section (pure function of t)
+      function drawPhysics(t) {
+        var w = 960, h = 850;
+        s05Ctx.clearRect(0, 0, w, h);
+
+        var isPlan = t >= 32.5;
+        var local = isPlan ? (t - 32.5) : (t - 28.0);
+        if (local < 0) local = 0;
+
+        // Ground line & parcel boundary
+        var groundY = 720;
+        var boundX = 635;
+
+        // Target crop zone fill
+        s05Ctx.fillStyle = "#E4EDE4";
+        s05Ctx.fillRect(0, groundY, boundX, h - groundY);
+        // Neighboring lot zone fill
+        s05Ctx.fillStyle = isPlan ? "#E9E4D6" : "#F3E1DC";
+        s05Ctx.fillRect(boundX, groundY, w - boundX, h - groundY);
+
+        // Subtle measurement grid
+        s05Ctx.strokeStyle = "rgba(22, 26, 18, 0.08)";
+        s05Ctx.lineWidth = 1;
+        for (var gx = 80; gx < w; gx += 80) {
+          s05Ctx.beginPath(); s05Ctx.moveTo(gx, 0); s05Ctx.lineTo(gx, groundY); s05Ctx.stroke();
+        }
+        for (var gy = 100; gy < groundY; gy += 80) {
+          s05Ctx.beginPath(); s05Ctx.moveTo(0, gy); s05Ctx.lineTo(w, gy); s05Ctx.stroke();
+        }
+
+        // Crop stalks on ground
+        s05Ctx.strokeStyle = "#1F5C3A";
+        s05Ctx.lineWidth = 2;
+        for (var cx = 24; cx < boundX - 10; cx += 28) {
+          var sway = isPlan ? 2 : 9;
+          s05Ctx.beginPath();
+          s05Ctx.moveTo(cx, groundY);
+          s05Ctx.lineTo(cx + sway, groundY - 26);
+          s05Ctx.stroke();
+        }
+
+        // Ground horizon line
+        s05Ctx.strokeStyle = "#161A12";
+        s05Ctx.lineWidth = 3;
+        s05Ctx.beginPath();
+        s05Ctx.moveTo(0, groundY);
+        s05Ctx.lineTo(w, groundY);
+        s05Ctx.stroke();
+
+        // Dashed vertical parcel boundary
+        s05Ctx.save();
+        s05Ctx.strokeStyle = isPlan ? "#1F5C3A" : "#A3331F";
+        s05Ctx.lineWidth = 3;
+        s05Ctx.setLineDash([12, 8]);
+        s05Ctx.beginPath();
+        s05Ctx.moveTo(boundX, 95);
+        s05Ctx.lineTo(boundX, h - 18);
+        s05Ctx.stroke();
+        s05Ctx.restore();
+
+        // Zone labels
+        s05Ctx.font = "600 18px 'IBM Plex Mono', monospace";
+        s05Ctx.fillStyle = "#161A12";
+        s05Ctx.fillText("LOTE OBJETIVO · SOJA", 26, groundY + 46);
+        s05Ctx.fillStyle = isPlan ? "#565E4F" : "#A3331F";
+        s05Ctx.fillText(isPlan ? "LOTE VECINO · LIMPIO" : "VECINO · DERIVA!", boundX + 20, groundY + 46);
+
+        // Drone altitude (pixels from top)
+        var droneTop = isPlan ? 245 : 135;
+        s05Drone.style.top = droneTop + "px";
+
+        // Height ruler on left side (clear label backing, never crossed by line)
+        var nozzleY = droneTop + 114;
+        s05Ctx.strokeStyle = "#161A12";
+        s05Ctx.lineWidth = 2;
+        s05Ctx.beginPath();
+        s05Ctx.moveTo(106, nozzleY); s05Ctx.lineTo(106, groundY);
+        s05Ctx.moveTo(94, nozzleY); s05Ctx.lineTo(118, nozzleY);
+        s05Ctx.moveTo(94, groundY); s05Ctx.lineTo(118, groundY);
+        s05Ctx.stroke();
+        s05Ctx.fillStyle = "#E9E4D6";
+        s05Ctx.fillRect(14, (nozzleY + groundY) * 0.5 - 22, 82, 34);
+        s05Ctx.fillStyle = "#161A12";
+        s05Ctx.font = "600 22px 'IBM Plex Mono', monospace";
+        s05Ctx.fillText(isPlan ? "2,5 m" : "3,5 m", 20, (nozzleY + groundY) * 0.5 + 3);
+
+        // Horizontal wind arrows at boom level
+        var windSpeed = isPlan ? 130 : 390;
+        var windColor = isPlan ? "#1F5C3A" : "#A3331F";
+        s05Ctx.strokeStyle = windColor;
+        s05Ctx.lineWidth = 2.5;
+        for (var wi = 0; wi < 6; wi++) {
+          var wy = nozzleY + 45 + wi * 56;
+          var wx = ((t * windSpeed + wi * 165) % (w + 120)) - 100;
+          s05Ctx.globalAlpha = isPlan ? 0.35 : 0.65;
+          s05Ctx.beginPath();
+          s05Ctx.moveTo(wx, wy);
+          s05Ctx.lineTo(wx + (isPlan ? 60 : 120), wy);
+          s05Ctx.lineTo(wx + (isPlan ? 52 : 110), wy - 6);
+          s05Ctx.moveTo(wx + (isPlan ? 60 : 120), wy);
+          s05Ctx.lineTo(wx + (isPlan ? 52 : 110), wy + 6);
+          s05Ctx.stroke();
+        }
+        s05Ctx.globalAlpha = 1;
+
+        // Spray droplets from 4 exact nozzle tips (drone left=110, width=480, height~149)
+        var nozzlesX = [196, 278, 417, 499];
+        var totalDrops = isPlan ? 96 : 120;
+        for (var d = 0; d < totalDrops; d++) {
+          var nzX = nozzlesX[d % 4] + (hash(d * 2.3) - 0.5) * 18;
+          var period = isPlan ? 0.95 : 1.35;
+          var age = ((t * 1.15 + hash(d * 9.1) * period) % period) / period;
+          var driftX = isPlan ? (age * age * 95 + (hash(d * 4.7) - 0.5) * 28) : (age * (310 + 180 * hash(d * 5.3)));
+          var fallY = nozzleY + age * (groundY - nozzleY);
+          var dropX = nzX + driftX;
+          if (dropX > w - 12 || fallY > groundY - 4) continue;
+          var r = isPlan ? (4.8 + hash(d * 3.7) * 2.5) : (2.4 + hash(d * 3.7) * 1.7);
+          s05Ctx.fillStyle = (!isPlan && dropX > boundX) ? "#A3331F" : (isPlan ? "#1F5C3A" : "#8A5A12");
+          s05Ctx.globalAlpha = 0.88 - age * 0.22;
+          s05Ctx.beginPath();
+          s05Ctx.arc(dropX, fallY, r, 0, Math.PI * 2);
+          s05Ctx.fill();
+        }
+        s05Ctx.globalAlpha = 1;
+      }
+
+      // S07: Real Lote_Entrenamiento.kml Map + animated flight passes
+      function drawMap(t) {
+        var w = 960, h = 820;
+        s07Ctx.clearRect(0, 0, w, h);
+
+        // Background sunken drafting sheet + crisp grid
+        s07Ctx.fillStyle = "#E9E4D6";
+        s07Ctx.fillRect(0, 0, w, h);
+        s07Ctx.strokeStyle = "#C9C2B0";
+        s07Ctx.lineWidth = 1;
+        for (var gx = 60; gx < w; gx += 60) {
+          s07Ctx.beginPath(); s07Ctx.moveTo(gx, 0); s07Ctx.lineTo(gx, h); s07Ctx.stroke();
+        }
+        for (var gy = 60; gy < h; gy += 60) {
+          s07Ctx.beginPath(); s07Ctx.moveTo(0, gy); s07Ctx.lineTo(w, gy); s07Ctx.stroke();
+        }
+
+        // Exact aspect from Lote_Entrenamiento.kml (-65.5508..-65.5491 lon, -33.9807..-33.9793 lat)
+        // ~157m wide x ~155m tall -> crisp square plot centered in frame!
+        var px = 190, py = 120, pw = 580, ph = 560;
+
+        // Zone polygon fill (PreVuelo muted green ambient)
+        s07Ctx.fillStyle = "#E4EDE4";
+        s07Ctx.fillRect(px, py, pw, ph);
+        s07Ctx.strokeStyle = "#161A12";
+        s07Ctx.lineWidth = 3;
+        s07Ctx.strokeRect(px, py, pw, ph);
+
+        // Progress of drone sweeping across the 10 planned passes (44.8s -> 49.4s)
+        var prog = clamp((t - 44.8) / 4.4, 0, 1);
+        var passes = 10;
+        var margin = 32;
+        var usableW = pw - margin * 2;
+        var step = usableW / (passes - 1);
+
+        // Ghost planned flight lines
+        s07Ctx.save();
+        s07Ctx.strokeStyle = "rgba(31, 92, 58, 0.28)";
+        s07Ctx.lineWidth = 2;
+        s07Ctx.setLineDash([8, 6]);
+        for (var i = 0; i < passes; i++) {
+          var lx = px + margin + i * step;
+          s07Ctx.beginPath();
+          s07Ctx.moveTo(lx, py + 24);
+          s07Ctx.lineTo(lx, py + ph - 24);
+          s07Ctx.stroke();
+        }
+        s07Ctx.restore();
+
+        // Active swept passes & swath band
+        var totalSegs = passes;
+        var curPassFloat = prog * totalSegs;
+        var droneX = px + margin;
+        var droneY = py + ph - 24;
+
+        for (var j = 0; j < passes; j++) {
+          var segProg = clamp(curPassFloat - j, 0, 1);
+          if (segProg <= 0) break;
+          var xj = px + margin + j * step;
+          var up = (j % 2 === 0);
+          var yStart = up ? (py + ph - 24) : (py + 24);
+          var yEnd = up ? (py + 24) : (py + ph - 24);
+          var yCur = yStart + (yEnd - yStart) * segProg;
+
+          // Applied swath wash
+          s07Ctx.fillStyle = "rgba(31, 92, 58, 0.20)";
+          var topFill = Math.min(yStart, yCur);
+          var hFill = Math.abs(yCur - yStart);
+          s07Ctx.fillRect(xj - step * 0.45, topFill, step * 0.9, hFill);
+
+          // Crisp track line
+          s07Ctx.strokeStyle = "#1F5C3A";
+          s07Ctx.lineWidth = 4;
+          s07Ctx.beginPath();
+          s07Ctx.moveTo(xj, yStart);
+          s07Ctx.lineTo(xj, yCur);
+          s07Ctx.stroke();
+
+          if (segProg < 1 || j === passes - 1) {
+            droneX = xj;
+            droneY = yCur;
+          }
+          // Turn connector to next pass
+          if (segProg === 1 && j < passes - 1) {
+            s07Ctx.strokeStyle = "#1F5C3A";
+            s07Ctx.lineWidth = 3;
+            s07Ctx.beginPath();
+            s07Ctx.moveTo(xj, yEnd);
+            s07Ctx.lineTo(xj + step, yEnd);
+            s07Ctx.stroke();
+          }
+        }
+
+        // Drone position marker
+        s07Ctx.fillStyle = "#161A12";
+        s07Ctx.fillRect(droneX - 11, droneY - 11, 22, 22);
+        s07Ctx.strokeStyle = "#FBF9F3";
+        s07Ctx.lineWidth = 3;
+        s07Ctx.strokeRect(droneX - 11, droneY - 11, 22, 22);
+
+        // Parcel label tag drawn ABOVE tracks so passes run cleanly underneath
+        s07Ctx.fillStyle = "#FBF9F3";
+        s07Ctx.fillRect(px + 20, py + 20, 326, 56);
+        s07Ctx.strokeStyle = "#877F6C";
+        s07Ctx.lineWidth = 1.5;
+        s07Ctx.strokeRect(px + 20, py + 20, 326, 56);
+        s07Ctx.fillStyle = "#161A12";
+        s07Ctx.font = "600 18px 'IBM Plex Mono', monospace";
+        s07Ctx.fillText("SECTOR PRUEBA · 2,50 HA", px + 36, py + 54);
+
+        // Home Base marker from KML (-65.5509, -33.9808 -> bottom-left corner outside parcel)
+        var hbX = px - 36, hbY = py + ph + 34;
+        s07Ctx.fillStyle = "#1F5C3A";
+        s07Ctx.fillRect(hbX - 14, hbY - 14, 28, 28);
+        s07Ctx.fillStyle = "#FBF9F3";
+        s07Ctx.font = "600 17px 'IBM Plex Mono', monospace";
+        s07Ctx.fillText("H", hbX - 5, hbY + 6);
+        s07Ctx.fillStyle = "#161A12";
+        s07Ctx.font = "600 18px 'IBM Plex Mono', monospace";
+        s07Ctx.fillText("HOME BASE · TRAILER", hbX + 24, hbY + 6);
+
+        // Coordinates & compass north
+        s07Ctx.fillStyle = "#565E4F";
+        s07Ctx.font = "500 17px 'IBM Plex Mono', monospace";
+        s07Ctx.fillText("33°58'S · 65°33'W", px, py - 24);
+        s07Ctx.fillText("N ↑", px + pw - 36, py - 24);
+      }
+
+      // Scene labels for footer
+      var SCENE_LABELS = [
+        [0, "01 / PORTADA"],
+        [5, "02 / LUCAS"],
+        [13, "03 / MARCOS"],
+        [20, "04 / VEREDICTO"],
+        [28, "05 / DERIVA"],
+        [37, "06 / AJUSTE"],
+        [44.5, "07 / PLANO KML"],
+        [50, "08 / RESUMEN"],
+        [54.5, "09 / 15 DÍAS GRATIS"]
+      ];
+
+      // Master pure-function-of-time updater
+      function syncVisuals(t) {
+        // Progress rail & timecode
+        var pct = clamp((t / 60.0) * 100, 0, 100);
+        progressFill.style.width = pct.toFixed(2) + "%";
+        var sec = Math.min(60, Math.floor(t));
+        footerTc.textContent = (sec < 60 ? "00:" + String(sec).padStart(2, "0") : "01:00") + " / 01:00";
+
+        var label = SCENE_LABELS[0][1];
+        for (var i = 0; i < SCENE_LABELS.length; i++) {
+          if (t >= SCENE_LABELS[i][0]) label = SCENE_LABELS[i][1];
+        }
+        footerLabel.textContent = label;
+
+        // S01 wind streaks
+        if (t <= 5.2) {
+          drawWindLines(s01Ctx, 960, 440, t, 14, 420, "#A3331F", 0.36, 2.5);
+        }
+
+        // S02 Lucas strong wind streaks
+        if (t >= 4.8 && t <= 13.2) {
+          drawWindLines(s02Ctx, 960, 820, t, 18, 520, "#A3331F", 0.42, 3);
+        }
+
+        // S03 Marcos gentle breeze
+        if (t >= 12.8 && t <= 20.2) {
+          drawWindLines(s03Ctx, 960, 820, t, 8, 120, "#1F5C3A", 0.22, 2);
+        }
+
+        // S04 Verdict slider & stamp (real PreVuelo thresholds!)
+        if (t >= 19.8 && t <= 28.2) {
+          var wind = 4;
+          var drop = 300;
+          if (t >= 20.8 && t < 21.4) wind = 5;
+          else if (t >= 21.4 && t < 22.0) wind = 6;
+          else if (t >= 22.0 && t < 22.6) wind = 7;
+          else if (t >= 22.6 && t < 23.2) wind = 8;
+          else if (t >= 23.2) { wind = 9; drop = 150; }
+
+          var drift = calcDrift(wind, drop);
+          s04WindVal.textContent = String(wind);
+          s04DropVal.textContent = String(drop);
+          s04DriftVal.textContent = fmt1(drift);
+          var wPct = (wind / 12) * 100;
+          s04Fill.style.width = wPct + "%";
+          s04Thumb.style.left = wPct + "%";
+
+          if (wind <= 6) {
+            s04Stamp.dataset.state = "apply";
+            s04Word.textContent = "Aplicar";
+            s04DriftCard.style.borderLeftColor = "#1F5C3A";
+            s04Alert.style.opacity = "0";
+          } else if (wind <= 8) {
+            s04Stamp.dataset.state = "caution";
+            s04Word.textContent = "Precaución";
+            s04DriftCard.style.borderLeftColor = "#8A5A12";
+            s04Alert.style.opacity = "0";
+          } else {
+            s04Stamp.dataset.state = "no";
+            s04Word.textContent = "No aplicar";
+            s04DriftCard.style.borderLeftColor = "#A3331F";
+            s04Alert.style.opacity = "1";
+          }
+          s04Note.textContent = "Viento " + wind + " m/s · deriva " + fmt1(drift) + " %";
+        }
+
+        // S05 Drift physics simulation
+        if (t >= 27.8 && t <= 37.2) {
+          var isPlan = t >= 32.5;
+          s05Kicker.textContent = isPlan ? "Simulación de deriva · Con PreVuelo" : "Simulación de deriva · Sin ajuste";
+          s05Title.textContent = isPlan ? "Gota gruesa + baja altura = control" : "Gota fina + viento = producto perdido";
+          s05ModeBadge.textContent = isPlan ? "PREVUELO · 400 µm" : "SIN PLAN · 150 µm";
+          s05ModeBadge.className = "status-box keep-case " + (isPlan ? "green" : "red");
+          s05WindBadge.textContent = isPlan ? "Viento 5 m/s" : "Viento 9 m/s";
+          s05Dialogue.className = "dialogue " + (isPlan ? "green" : "red");
+          s05Speaker.textContent = isPlan ? "Marcos" : "Lucas";
+          s05Role.textContent = isPlan ? "Aplicación segura y pareja" : "Riesgo de deriva al vecino";
+          s05Quote.textContent = isPlan ? "«Depende de la gota y la altura. Así cae derecho en el lote.»" : "«¿Y si baja un poco el viento? ¿Igual se va todo?»";
+          s05Drop.textContent = isPlan ? "400" : "150";
+          s05Alt.textContent = isPlan ? "2,5" : "3,5";
+          s05Drift.textContent = isPlan ? "12,5" : "18,8";
+          s05DriftWrap.style.color = isPlan ? "#1F5C3A" : "#A3331F";
+          drawPhysics(t);
+        }
+
+        // S06 Config adjustment (7 -> 5 m/s, Caution -> Apply)
+        if (t >= 36.8 && t <= 44.7) {
+          var w6 = 7;
+          if (t >= 38.0 && t < 38.7) w6 = 6;
+          else if (t >= 38.7) w6 = 5;
+          s06Wind.textContent = String(w6);
+          if (w6 <= 6) {
+            s06Stamp.dataset.state = "apply";
+            s06Word.textContent = "Aplicar";
+            s06Note.textContent = "Ventana óptima · gota 400 µm";
+          } else {
+            s06Stamp.dataset.state = "caution";
+            s06Word.textContent = "Precaución";
+            s06Note.textContent = "Esperar calma · bajar deriva";
+          }
+        }
+
+        // S07 Real KML map sweep
+        if (t >= 44.3 && t <= 50.2) {
+          drawMap(t);
+        }
+      }
+
+      // Build deterministic paused GSAP timeline (60.0s exact)
+      var tl = gsap.timeline({
+        paused: true,
+        onUpdate: function () { syncVisuals(tl.time()); }
+      });
+
+      // Dummy master duration tween driving exact onUpdate per seek
+      tl.to({}, { duration: 60.0 }, 0);
+
+      // S01 (0..5s) — Frame 0 already crisp & fully visible! Subtle stamp snap at 0.35s
+      tl.fromTo("#s01-stamp", { scale: 1.18, opacity: 0.9 }, { scale: 1, opacity: 1, duration: 0.12, ease: "power2.out" }, 0.35);
+      tl.to("#s01", { opacity: 0, duration: 0.25 }, 4.75);
+
+      // S02 (5..13s) — Lucas
+      tl.fromTo("#s02", { opacity: 0 }, { opacity: 1, duration: 0.22 }, 5.0);
+      tl.fromTo("#s02-img", { x: -24, opacity: 0.7 }, { x: 0, opacity: 1, duration: 0.35, ease: "power2.out" }, 5.05);
+      tl.fromTo("#s02-dialogue", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28, ease: "power2.out" }, 5.3);
+      tl.fromTo("#s02-line2", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, 8.9);
+      tl.to("#s02", { opacity: 0, duration: 0.25 }, 12.75);
+
+      // S03 (13..20s) — Marcos (held calm contrast!)
+      tl.fromTo("#s03", { opacity: 0 }, { opacity: 1, duration: 0.22 }, 13.0);
+      tl.fromTo("#s03-img", { y: 18, opacity: 0.8 }, { y: 0, opacity: 1, duration: 0.40, ease: "power2.out" }, 13.05);
+      tl.fromTo("#s03-dialogue", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28, ease: "power2.out" }, 13.3);
+      tl.fromTo("#s03-line2", { opacity: 0 }, { opacity: 1, duration: 0.28 }, 16.2);
+      tl.to("#s03", { opacity: 0, duration: 0.25 }, 19.75);
+
+      // S04 (20..28s) — Verdict band + stamp slam at 24.0s
+      tl.fromTo("#s04", { opacity: 0 }, { opacity: 1, duration: 0.22 }, 20.0);
+      tl.fromTo("#s04-stamp", { scale: 1.12 }, { scale: 1, duration: 0.10, ease: "power4.out" }, 24.0);
+      tl.to("#s04", { opacity: 0, duration: 0.25 }, 27.75);
+
+      // S05 (28..37s) — Spray physics
+      tl.fromTo("#s05", { opacity: 0 }, { opacity: 1, duration: 0.22 }, 28.0);
+      tl.fromTo("#s05-mode-badge", { scale: 1.10 }, { scale: 1, duration: 0.14, ease: "power2.out" }, 32.5);
+      tl.to("#s05", { opacity: 0, duration: 0.25 }, 36.75);
+
+      // S06 (37..44.5s) — Config table reveal
+      tl.fromTo("#s06", { opacity: 0 }, { opacity: 1, duration: 0.22 }, 37.0);
+      tl.fromTo("#s06-r1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.22 }, 37.6);
+      tl.fromTo("#s06-r2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.22 }, 38.1);
+      tl.fromTo("#s06-r3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.22 }, 38.6);
+      tl.fromTo("#s06-r4", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.22 }, 39.1);
+      tl.fromTo("#s06-r5", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.22 }, 39.6);
+      tl.fromTo("#s06-stamp", { scale: 1.12 }, { scale: 1, duration: 0.10, ease: "power4.out" }, 39.85);
+      tl.to("#s06", { opacity: 0, duration: 0.25 }, 44.25);
+
+      // S07 (44.5..50s) — Real KML map
+      tl.fromTo("#s07", { opacity: 0 }, { opacity: 1, duration: 0.22 }, 44.5);
+      tl.to("#s07", { opacity: 0, duration: 0.25 }, 49.75);
+
+      // S08 (50..54.5s) — Comparison scoreboard
+      tl.fromTo("#s08", { opacity: 0 }, { opacity: 1, duration: 0.22 }, 50.0);
+      tl.fromTo("#s08-lucas", { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.28, ease: "power2.out" }, 50.35);
+      tl.fromTo("#s08-marcos", { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.28, ease: "power2.out" }, 50.95);
+      tl.to("#s08", { opacity: 0, duration: 0.25 }, 54.25);
+
+      // S09 (54.5..60s) — Final CTA plate
+      tl.fromTo("#s09", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 54.5);
+      tl.fromTo("#s09-stamp", { scale: 1.14 }, { scale: 1, duration: 0.11, ease: "power4.out" }, 55.0);
+
+      // Initialize Frame 0 cleanly before registering timeline
+      syncVisuals(0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    })();
+  </script>
+</body>
+</html>
